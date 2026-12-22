@@ -1,0 +1,33 @@
+[package]
+name = "ormont-server"
+description = "Sync server for Ormont: stores sealed records it cannot read"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+axum = "0.8"
+base64 = "0.23"
+clap = { version = "4", features = ["derive", "env"] }
+getrandom.workspace = true
+hmac = "0.13"
+ormont-core = { path = "../core" }
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+sha2.workspace = true
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tower-http = { version = "0.7", features = ["trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+serde_json = "1"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+ureq = { version = "3", features = ["json"] }
