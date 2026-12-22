@@ -1,0 +1,31 @@
+[package]
+name = "ormont-core"
+description = "Key derivation and record encryption shared by the Ormont app and its tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["lib", "staticlib"]
+
+[[bin]]
+name = "uniffi-bindgen-swift"
+path = "src/bin/uniffi-bindgen-swift.rs"
+required-features = ["bindgen"]
+
+[features]
+# Only the binding generator needs the command line tool; the app links the library without it.
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+argon2 = { version = "0.6", features = ["zeroize"] }
+chacha20poly1305 = { version = "0.11", features = ["zeroize"] }
+getrandom.workspace = true
+hkdf = "0.13"
+sha2.workspace = true
+thiserror = "2"
+uniffi = "0.33"
+uuid.workspace = true
+zeroize = "1.9"

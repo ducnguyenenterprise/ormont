@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+getrandom = "0.4"
+sha2 = "0.11"
+uuid = "1"
+
+# Argon2 is unusably slow without optimisation, which would dominate every test run.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

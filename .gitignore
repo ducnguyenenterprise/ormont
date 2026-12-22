@@ -1,0 +1,12 @@
+.DS_Store
+xcuserdata/
+.swiftpm/
+.build/
+DerivedData/
+rust/target/
+*.db
+*.db-shm
+*.db-wal
+fastlane/report.xml
+fastlane/test_output/
+fastlane/README.md
