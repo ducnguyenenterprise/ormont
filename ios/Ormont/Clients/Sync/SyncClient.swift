@@ -20,12 +20,21 @@ struct RemoteAccount: Equatable, Sendable {
   var token: String
 }
 
-enum SyncError: Error, Equatable {
+enum SyncError: LocalizedError, Equatable {
   case unreachable
   case unauthorized
   /// The server already has a different account under this email.
   case emailTaken
   case rejected(String)
+
+  var errorDescription: String? {
+    switch self {
+    case .unreachable: "The server could not be reached."
+    case .unauthorized: "The server did not accept this sign-in."
+    case .emailTaken: "The server already has a different account for this email."
+    case .rejected(let message): message
+    }
+  }
 }
 
 extension SyncClient: DependencyKey {

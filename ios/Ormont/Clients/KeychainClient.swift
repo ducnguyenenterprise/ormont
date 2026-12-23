@@ -10,8 +10,12 @@ struct KeychainClient: Sendable {
   var delete: @Sendable () throws -> Void
 }
 
-struct KeychainError: Error, Equatable {
+struct KeychainError: LocalizedError, Equatable {
   var status: OSStatus
+
+  var errorDescription: String? {
+    "The secure storage of this device could not be used (code \(status))."
+  }
 }
 
 extension KeychainClient: DependencyKey {

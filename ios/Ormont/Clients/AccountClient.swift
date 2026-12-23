@@ -57,7 +57,7 @@ extension AccountClient: DependencyKey {
       let keys: UnlockedKeys
       do {
         keys = try await crypto.unlock(password, stored.credentials)
-      } catch CoreError.WrongPassword {
+      } catch CryptoError.wrongPassword {
         throw AccountError.wrongPassword
       }
       try keychain.save(Session(accountID: stored.account.id, dataKey: keys.dataKey, authKey: keys.authKey))
@@ -125,6 +125,9 @@ extension AccountClient: DependencyKey {
     let account = local?.account ?? Account(id: uuid(), email: email, currency: .usd)
     if local == nil {
       try await database.createAccount(account, remote.credentials, true)
+    } else {
+      // The same rule as when the sync engine signs in: a new session says nothing about what the server holds.
+      try await database.forgetServer(account.id)
     }
     var settings = try await database.syncSettings(account.id)
     settings.server = server

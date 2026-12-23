@@ -124,18 +124,21 @@ extension DatabaseClient: DependencyKey {
       saveSyncSettings: { settings, account in
         try await write { db, _ in
           var row = try AccountRow.find(db, key: account)
-          // A different server has none of this account's records yet.
-          let hasMoved = row.server != nil && row.server != settings.server?.absoluteString
           row.server = settings.server?.absoluteString
           row.isSyncEnabled = settings.isEnabled
-          row.cursor = hasMoved ? 0 : settings.cursor
-          row.lastSyncedAt = hasMoved ? nil : settings.lastSyncedAt
-          if hasMoved {
-            row.seq = 0
-            row.isDirty = true
-            try Self.forgetServer(db, account: account)
-          }
+          row.cursor = settings.cursor
+          row.lastSyncedAt = settings.lastSyncedAt
           try row.update(db)
+        }
+      },
+      forgetServer: { account in
+        try await write { db, _ in
+          let owned = Column("accountID") == account
+          let unsent = [Column("seq").set(to: 0), Column("isDirty").set(to: true)]
+          try ExpenseRow.filter(owned).updateAll(db, unsent)
+          try CategoryRow.filter(owned).updateAll(db, unsent)
+          try AccountRow.filter(Column("id") == account)
+            .updateAll(db, unsent + [Column("cursor").set(to: 0), Column("lastSyncedAt").set(to: nil)])
         }
       },
       pendingChangeCount: { account in
@@ -176,18 +179,14 @@ extension DatabaseClient: DependencyKey {
     )
   }
 
-  private static func forgetServer(_ db: Database, account: Account.ID) throws {
-    let owned = Column("accountID") == account
-    let unsent = [Column("seq").set(to: 0), Column("isDirty").set(to: true)]
-    try ExpenseRow.filter(owned).updateAll(db, unsent)
-    try CategoryRow.filter(owned).updateAll(db, unsent)
-  }
-
   /// Takes the server's version unless this device holds a later change that is still waiting to go out.
+  /// A version no newer than the one the row already answers to is an echo, and would undo what came after.
   private static func apply(_ incoming: VersionedRecord, to db: Database, account: Account.ID) throws {
     var isKept = false
     try withRow(db, matching: incoming.record, account: account) { row in
-      if row.isDirty, !SyncRecord.prefersRemote(incoming.record, over: row.record) {
+      if incoming.seq <= row.seq {
+        isKept = true
+      } else if row.isDirty, !SyncRecord.prefersRemote(incoming.record, over: row.record) {
         row.seq = incoming.seq
         isKept = true
       }

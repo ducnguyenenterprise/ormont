@@ -23,6 +23,8 @@ struct DatabaseClient: Sendable {
 
   var syncSettings: @Sendable (_ account: Account.ID) async throws -> SyncSettings
   var saveSyncSettings: @Sendable (_ settings: SyncSettings, _ account: Account.ID) async throws -> Void
+  /// Marks every record as unsent and starts reading from the beginning again.
+  var forgetServer: @Sendable (_ account: Account.ID) async throws -> Void
   /// How many changes on this device the server has not seen yet.
   var pendingChangeCount: @Sendable (_ account: Account.ID) -> AsyncThrowingStream<Int, any Error> = { _ in .finished()
   }

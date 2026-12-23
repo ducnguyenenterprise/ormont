@@ -23,22 +23,28 @@ struct SyncEngine {
     let api = SyncAPI(server: server)
 
     if session.token == nil {
-      session.token = try await signIn(api, account: stored, authKey: session.authKey)
-      try keychain.save(session)
+      try await startSession(&session, api, account: stored)
     }
 
     do {
       try await exchange(api, session: session)
     } catch SyncError.unauthorized {
-      // The token has expired.
-      session.token = try await signIn(api, account: stored, authKey: session.authKey)
-      try keychain.save(session)
+      // The token has expired, or the server no longer knows it.
+      try await startSession(&session, api, account: stored)
       try await exchange(api, session: session)
     }
 
     var settings = try await database.syncSettings(accountID)
     settings.lastSyncedAt = now
     try await database.saveSyncSettings(settings, accountID)
+  }
+
+  /// A new session says nothing about what the server still holds, which may be nothing at all. So the
+  /// device forgets what it knew: the pull settles what both sides hold, and the push sends the rest.
+  private func startSession(_ session: inout Session, _ api: SyncAPI, account: StoredAccount) async throws {
+    session.token = try await signIn(api, account: account, authKey: session.authKey)
+    try await database.forgetServer(accountID)
+    try keychain.save(session)
   }
 
   /// Registers the account the first time. If the email is already there, only the same account can sign in.

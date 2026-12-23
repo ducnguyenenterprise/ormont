@@ -113,26 +113,59 @@ struct DatabaseTests {
     #expect(row?.seq ?? 9 == 9)
   }
 
-  @Test func sendsEverythingAgainToADifferentServer() async throws {
+  @Test func sendsAndReadsEverythingAgainOnceTheServerIsForgotten() async throws {
     let device = try await seeded()
     try await device.save(Device.expense("Lunch"), to: account)
 
     try await device.run {
-      var settings = SyncSettings(server: URL(string: "http://one.local"), isEnabled: true)
-      try await device.database.saveSyncSettings(settings, account.id)
       let pending = try await device.database.pendingChanges(account.id, 100)
       try await device.database.markPushed(pending.map { VersionedRecord(record: $0.record, seq: 5) }, account.id)
-      settings.cursor = 5
+      let settings = SyncSettings(server: URL(string: "http://one.local"), isEnabled: true, cursor: 5)
       try await device.database.saveSyncSettings(settings, account.id)
 
-      settings.server = URL(string: "http://two.local")
-      try await device.database.saveSyncSettings(settings, account.id)
+      try await device.database.forgetServer(account.id)
 
       let again = try await device.database.pendingChanges(account.id, 100)
       #expect(again.count == 2)
       #expect(again.allSatisfy { $0.seq == 0 })
       #expect(try await device.database.syncSettings(account.id).cursor == 0)
     }
+  }
+
+  private func remote(_ expense: Expense, _ title: String, updatedAt: Int64, seq: Int64) -> VersionedRecord {
+    var expense = expense
+    expense.title = title
+    return VersionedRecord(
+      record: SyncRecord(id: expense.id, updatedAt: updatedAt, isDeleted: false, value: .expense(expense)),
+      seq: seq
+    )
+  }
+
+  /// The other device's clock runs ahead, so its version would still look later than the edit made here.
+  @Test func keepsAnEditMadeAfterSeeingAVersionThatArrivesAgain() async throws {
+    let device = try await seeded()
+    var expense = Device.expense("Mine")
+    try await device.save(expense, to: account)
+    let theirs = remote(expense, "Theirs", updatedAt: .max, seq: 7)
+    try await device.run { try await device.database.merge([theirs], account.id) }
+
+    expense.title = "Edited after seeing it"
+    try await device.save(expense, to: account)
+    try await device.run { try await device.database.merge([theirs], account.id) }
+
+    #expect(try await device.library(of: account.id).expenses == [expense])
+  }
+
+  @Test func ignoresAVersionOlderThanTheOneItHas() async throws {
+    let device = try await seeded()
+    let expense = Device.expense("Lunch")
+    let current = remote(expense, "Current", updatedAt: 100, seq: 3)
+    let stale = remote(expense, "Stale", updatedAt: 200, seq: 2)
+
+    try await device.run { try await device.database.merge([current], account.id) }
+    try await device.run { try await device.database.merge([stale], account.id) }
+
+    #expect(try await device.library(of: account.id).expenses.map(\.title) == ["Current"])
   }
 
   @Test func keepsTheSampleApartFromTheDevice() async throws {

@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 
 @testable import Ormont
@@ -18,13 +19,14 @@ struct SyncTests {
   let email = "\(UUID().uuidString.lowercased())@example.com"
   var server: URL { testServer! }
 
-  private func pair() async throws -> (Device, Account, Device, Account) {
-    let phone = Device()
+  private func pair(
+    _ phone: Device = Device(),
+    _ tablet: Device = Device()
+  ) async throws -> (Device, Account, Device, Account) {
     let account = try await phone.signUp(email, currency: .eur)
     try await phone.save(Device.expense("Lunch"), to: account)
     try await phone.turnOnSync(account, server: server)
 
-    let tablet = Device()
     let copy = try await tablet.signIn(email, server: server)
     return (phone, account, tablet, copy)
   }
@@ -97,19 +99,100 @@ struct SyncTests {
     #expect(try await stranger.library(of: adopted.id).expenses.map(\.title) == ["Lunch"])
   }
 
-  @Test func signsInAgainWhenTheTokenIsNoLongerAccepted() async throws {
-    let (phone, account, _, _) = try await pair()
-    try await phone.run {
-      var session = try #require(try phone.keychain.load())
-      session.token = "expired"
-      try phone.keychain.save(session)
-    }
+  @Test func signsInAgainOnARefusedTokenWithoutDoublingOrLosingAnything() async throws {
+    let (phone, account, tablet, copy) = try await pair()
+    var lunch = try #require(try await tablet.library(of: copy.id).expenses.first)
+    lunch.title = "Long lunch"
+    try await tablet.save(lunch, to: copy)
+    try await tablet.sync(copy)
     try await phone.save(Device.expense("After expiry"), to: account)
+    try await refuseToken(of: phone)
 
     try await phone.sync(account)
+    try await tablet.sync(copy)
 
-    let pending = try await phone.run { try await phone.database.pendingChanges(account.id, 100) }
-    #expect(pending.isEmpty)
+    for (device, id) in [(phone, account.id), (tablet, copy.id)] {
+      #expect(try await device.library(of: id).expenses.map(\.title).sorted() == ["After expiry", "Long lunch"])
+    }
+  }
+
+  @Test func restoresEverythingAfterTheServerLostItsData() async throws {
+    let store = try DatabaseQueue()
+    let phone = Device(database: .grdb { store })
+    let account = try await phone.signUp(email)
+    var lunch = Device.expense("Lunch")
+    try await phone.save(lunch, to: account)
+    try await phone.turnOnSync(account, server: server)
+
+    let newEmail = try await loseServerData((phone, store))
+    try await phone.sync(account)
+
+    let tablet = Device()
+    let copy = try await tablet.signIn(newEmail, server: server)
+    #expect(try await tablet.library(of: copy.id).expenses == [lunch])
+
+    lunch.title = "Edited afterwards"
+    try await phone.save(lunch, to: account)
+    try await phone.sync(account)
+    try await tablet.sync(copy)
+    #expect(try await tablet.library(of: copy.id).expenses == [lunch])
+  }
+
+  @Test func keepsTheNewerEditOfASecondDeviceWhenTheServerLostItsData() async throws {
+    let (phoneStore, tabletStore) = (try DatabaseQueue(), try DatabaseQueue())
+    let (phone, account, tablet, copy) = try await pair(
+      Device(database: .grdb { phoneStore }),
+      Device(database: .grdb { tabletStore })
+    )
+    var lunch = try #require(try await tablet.library(of: copy.id).expenses.first)
+    lunch.title = "Seen by the tablet only"
+    try await tablet.save(lunch, to: copy)
+    try await tablet.sync(copy)
+
+    _ = try await loseServerData((phone, phoneStore), (tablet, tabletStore))
+    try await phone.sync(account)
+    try await tablet.sync(copy)
+    try await phone.sync(account)
+
+    #expect(try await phone.library(of: account.id).expenses == [lunch])
+    #expect(try await tablet.library(of: copy.id).expenses == [lunch])
+  }
+
+  @Test func sendsWhatOnlyThisDeviceHoldsWhenItSignsInToTheServerAgain() async throws {
+    let (phoneStore, tabletStore) = (try DatabaseQueue(), try DatabaseQueue())
+    let (phone, account, tablet, copy) = try await pair(
+      Device(database: .grdb { phoneStore }),
+      Device(database: .grdb { tabletStore })
+    )
+    try await phone.save(Device.expense("Dinner"), to: account)
+    try await phone.sync(account)
+
+    let newEmail = try await loseServerData((phone, phoneStore), (tablet, tabletStore))
+    try await tablet.sync(copy)
+    try await phone.run { try await AccountClient.liveValue.signOut(account) }
+    _ = try await phone.signIn(newEmail, server: server)
+    try await tablet.sync(copy)
+
+    #expect(try await tablet.library(of: copy.id).expenses.map(\.title).sorted() == ["Dinner", "Lunch"])
+  }
+
+  private func refuseToken(of device: Device) async throws {
+    try await device.run {
+      var session = try #require(try device.keychain.load())
+      session.token = "expired"
+      try device.keychain.save(session)
+    }
+  }
+
+  /// To a device, a server that lost its data is one that refuses its token and has never heard of its
+  /// account. Giving the account a new address is both, and needs no way into the server.
+  private func loseServerData(_ devices: (Device, DatabaseQueue)...) async throws -> String {
+    let newEmail = "\(UUID().uuidString.lowercased())@example.com"
+    for (device, store) in devices {
+      try await store.write { try $0.execute(sql: "UPDATE account SET email = ?", arguments: [newEmail]) }
+      try await refuseToken(of: device)
+    }
+    return newEmail
   }
 
   @Test func saysWhenTheServerIsOutOfReach() async throws {

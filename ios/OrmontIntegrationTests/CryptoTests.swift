@@ -1,5 +1,4 @@
 import Foundation
-import OrmontCore
 import Testing
 
 @testable import Ormont
@@ -15,7 +14,7 @@ struct CryptoTests {
     let unlocked = try await crypto.unlock(Device.password, credentials)
     #expect(unlocked.dataKey == keys.dataKey)
     #expect(try await crypto.deriveAuthKey(Device.password, keys.salt, keys.params) == keys.authKey)
-    await #expect(throws: CoreError.WrongPassword) { try await crypto.unlock("wrong password", credentials) }
+    await #expect(throws: CryptoError.wrongPassword) { try await crypto.unlock("wrong password", credentials) }
 
     let id = UUID()
     let secret = Data("Lunch at the harbour".utf8)
@@ -23,9 +22,9 @@ struct CryptoTests {
     #expect(sealed.first == 1)
     #expect(sealed.range(of: secret) == nil)
     #expect(try crypto.open(sealed, id, keys.dataKey) == secret)
-    #expect(throws: CoreError.Tampered) { try crypto.open(sealed, UUID(), keys.dataKey) }
+    #expect(throws: CryptoError.tampered) { try crypto.open(sealed, UUID(), keys.dataKey) }
 
     sealed[sealed.count - 1] ^= 1
-    #expect(throws: CoreError.Tampered) { try crypto.open(sealed, id, keys.dataKey) }
+    #expect(throws: CryptoError.tampered) { try crypto.open(sealed, id, keys.dataKey) }
   }
 }
