@@ -86,6 +86,7 @@ struct AccountFormTests {
   @Test func readsServerAddresses() {
     #expect(AccountForm.serverURL("127.0.0.1:8080")?.absoluteString == "http://127.0.0.1:8080")
     #expect(AccountForm.serverURL(" https://sync.example.com ")?.absoluteString == "https://sync.example.com")
+    #expect(AccountForm.serverURL("HTTPS://sync.example.com") != nil)
     #expect(AccountForm.serverURL("") == nil)
     #expect(AccountForm.serverURL("ftp://example.com") == nil)
     #expect(AccountForm.serverURL("not an address") == nil)

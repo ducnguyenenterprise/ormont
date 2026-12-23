@@ -158,7 +158,7 @@ struct ExpenseListView: View {
         expense: expense,
         category: store.library.categories.category(for: expense.categoryID),
         currency: store.account.currency,
-        showsDate: showsDate
+        dateSeenFrom: showsDate ? store.today : nil
       )
     }
     .buttonStyle(.plain)
@@ -171,7 +171,7 @@ struct ExpenseListView: View {
         store.send(.deleteButtonTapped(expense.id), animation: .default)
       }
       Button("Edit", systemImage: "pencil") { store.send(.editButtonTapped(expense.id)) }
-        .tint(Theme.accent)
+        .tint(Theme.swipeAction)
     }
   }
 
@@ -210,6 +210,7 @@ struct ExpenseListView: View {
       .font(.subheadline)
       .foregroundStyle(Theme.ink)
       .padding(.horizontal, Theme.Spacing.l)
+      .padding(.vertical, Theme.Spacing.xs)
       .background(Theme.surface, in: .rect(cornerRadius: Theme.radius))
       .overlay(RoundedRectangle(cornerRadius: Theme.radius).strokeBorder(Theme.hairline))
       .padding(.horizontal, Theme.Spacing.l)

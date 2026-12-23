@@ -11,6 +11,8 @@ enum Theme {
   static let accent = Color(light: 0x89672D, dark: 0xD2AE6D)
   /// Text and symbols placed on an accent fill.
   static let onAccent = Color(light: 0xFFFDF8, dark: 0x0F0E0C)
+  /// Behind the white label that iOS gives a swipe action.
+  static let swipeAction = Color(light: 0x89672D, dark: 0x89672D)
   static let negative = Color(light: 0xA23B2E, dark: 0xE07A6B)
 
   static let radius: CGFloat = 12

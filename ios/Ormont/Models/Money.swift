@@ -27,12 +27,18 @@ enum Money {
 
     let parts = input.components(separatedBy: decimalSeparator)
     guard parts.count <= 2 else { throw .notANumber }
-    let groups = locale.groupingSeparator.map { parts[0].components(separatedBy: $0) } ?? [parts[0]]
+    let groups =
+      if let separator = locale.groupingSeparator, !separator.allSatisfy(\.isWhitespace) {
+        parts[0].components(separatedBy: separator)
+      } else {
+        // Where a space groups digits it is a special narrow one, which no keyboard types.
+        parts[0].split(omittingEmptySubsequences: false, whereSeparator: \.isWhitespace).map(String.init)
+      }
     // A separator anywhere else is a slip, and dropping it would change the amount a hundredfold.
     if groups.count > 1 {
       // Three digits to a group, or two before the last three, as in India: 12,34,567.
       let middle = groups.dropFirst().dropLast()
-      guard groups[0].first != "0", !groups[0].isEmpty, groups.last?.count == 3,
+      guard groups[0].first != "0", (1...3).contains(groups[0].count), groups.last?.count == 3,
         middle.allSatisfy({ $0.count == 3 }) || middle.allSatisfy({ $0.count == 2 })
       else { throw .misplacedSeparator(decimal: decimalSeparator) }
     }

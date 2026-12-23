@@ -26,10 +26,14 @@ extension ExpenseCategory {
 
   static let presets = [food, transportation, entertainment, utilities, shopping, health, travel, other]
 
-  static let symbolChoices = [
-    "tag.fill", "cup.and.saucer.fill", "cart.fill", "house.fill", "gift.fill", "book.fill", "graduationcap.fill",
-    "pawprint.fill", "dumbbell.fill", "leaf.fill", "gamecontroller.fill", "music.note", "camera.fill",
-    "wrench.and.screwdriver.fill", "stroller.fill", "tshirt.fill", "scissors", "heart.fill",
+  /// Each with the name VoiceOver reads.
+  static let symbolChoices: [(symbol: String, name: String)] = [
+    ("tag.fill", "Tag"), ("cup.and.saucer.fill", "Cup"), ("cart.fill", "Cart"), ("house.fill", "House"),
+    ("gift.fill", "Gift"), ("book.fill", "Book"), ("graduationcap.fill", "Graduation cap"),
+    ("pawprint.fill", "Paw"), ("dumbbell.fill", "Dumbbell"), ("leaf.fill", "Leaf"),
+    ("gamecontroller.fill", "Game controller"), ("music.note", "Music"), ("camera.fill", "Camera"),
+    ("wrench.and.screwdriver.fill", "Tools"), ("stroller.fill", "Stroller"), ("tshirt.fill", "T-shirt"),
+    ("scissors", "Scissors"), ("heart.fill", "Heart"),
   ]
 
   private static func preset(_ number: UInt8, _ name: String, _ symbol: String, _ color: CategoryColor) -> Self {

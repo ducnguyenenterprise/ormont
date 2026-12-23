@@ -77,13 +77,17 @@ class ExpenseFlowTests: XCTestCase {
     let driver = start(sample: true)
     driver.expect(driver.row("Morning flat white"))
 
+    // Upright there is no room for the filters beside the list; on its side an iPad has it, an iPhone does not.
+    let sidebar = driver.button("Manage categories")
     XCUIDevice.shared.orientation = .portrait
+    driver.expectGone(sidebar)
     XCUIDevice.shared.orientation = .landscapeLeft
 
-    // Where the filters are on screen at all they stand beside the list.
-    let sidebar = driver.button("Manage categories")
-    if sidebar.waitForExistence(timeout: 3) {
+    if UIDevice.current.userInterfaceIdiom == .pad {
+      driver.expect(sidebar)
       XCTAssertLessThan(sidebar.frame.maxX, driver.row("Morning flat white").frame.minX)
+    } else {
+      XCTAssertFalse(sidebar.waitForExistence(timeout: 3))
     }
   }
 

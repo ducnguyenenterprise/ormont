@@ -34,8 +34,8 @@ struct CategoryFormView: View {
 
         Section("Symbol") {
           LazyVGrid(columns: columns, spacing: Theme.Spacing.m) {
-            ForEach(ExpenseCategory.symbolChoices, id: \.self) { symbol in
-              choice(isOn: store.symbol == symbol, label: symbol.replacingOccurrences(of: ".", with: " ")) {
+            ForEach(ExpenseCategory.symbolChoices, id: \.symbol) { symbol, name in
+              choice(isOn: store.symbol == symbol, label: name) {
                 store.symbol = symbol
               } content: {
                 Image(systemName: symbol)

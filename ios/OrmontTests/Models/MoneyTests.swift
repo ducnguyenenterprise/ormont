@@ -29,7 +29,7 @@ struct MoneyTests {
     }
   }
 
-  @Test(arguments: ["1,2,345", "12,345,67", "1,23,456,789", "1,2345"])
+  @Test(arguments: ["1,2,345", "12,345,67", "1,23,456,789", "1,2345", "1234,567"])
   func refusesGroupsOfTheWrongSize(text: String) {
     #expect(throws: Money.ParseError.misplacedSeparator(decimal: ".")) {
       try Money.parse(text, currency: .usd, locale: us)
@@ -38,6 +38,12 @@ struct MoneyTests {
 
   @Test func readsIndianGrouping() throws {
     #expect(try Money.parse("12,34,567", currency: .usd, locale: Locale(identifier: "en_IN")) == 123_456_700)
+  }
+
+  /// The keyboard types a plain space where the locale groups with a narrow one.
+  @Test(arguments: ["1 234,50", "1\u{202F}234,50", "1\u{A0}234,50", "1234,50"])
+  func readsGroupsSetApartByAnySpace(text: String) throws {
+    #expect(try Money.parse(text, currency: .eur, locale: Locale(identifier: "fr_FR")) == 123_450)
   }
 
   @Test func namesTheDecimalSeparatorToUse() {

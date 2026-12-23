@@ -43,7 +43,7 @@ struct FilterList: View {
               Text(category.name)
                 .foregroundStyle(Theme.ink)
               Spacer()
-              if isOn { Image(systemName: "checkmark").fontWeight(.semibold) }
+              if isOn { Image(systemName: "checkmark").fontWeight(.semibold).accessibilityHidden(true) }
             }
           }
           .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -70,7 +70,7 @@ struct FilterList: View {
         Text(title)
           .foregroundStyle(Theme.ink)
         Spacer()
-        if isOn { Image(systemName: "checkmark").fontWeight(.semibold) }
+        if isOn { Image(systemName: "checkmark").fontWeight(.semibold).accessibilityHidden(true) }
       }
     }
     .accessibilityAddTraits(isOn ? .isSelected : [])

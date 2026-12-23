@@ -4,7 +4,7 @@ import Foundation
 /// The list of expenses and everything done from it: search, filter, sort, add, edit, delete and undo.
 @Reducer
 struct ExpensesFeature {
-  static let undoWindow = Duration.seconds(5)
+  static let undoWindow = Duration.seconds(8)
 
   @Reducer
   enum Destination {

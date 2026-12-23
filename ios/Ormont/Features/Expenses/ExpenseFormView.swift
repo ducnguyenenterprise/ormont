@@ -31,7 +31,13 @@ struct ExpenseFormView: View {
         Section {
           categoryPicker
           FieldRow(message: store.messages[.date]) {
-            DatePicker("Date", selection: $store.draft.date, in: ...Date.now, displayedComponents: .date)
+            // A stored day is read back as its noon, which in the morning is still ahead.
+            DatePicker(
+              "Date",
+              selection: $store.draft.date,
+              in: ...max(.now, store.draft.date),
+              displayedComponents: .date
+            )
           }
         }
         .listRowBackground(Theme.surface)

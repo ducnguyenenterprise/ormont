@@ -83,7 +83,7 @@ extension Money.ParseError {
     case .notPositive: "The amount must be more than zero."
     case .tooManyDecimals(0): "This currency has no decimals."
     case .tooManyDecimals(let allowed): "Use at most \(allowed) decimals."
-    case .tooManyDigits: "Use at most \(Money.maxDigits) digits."
+    case .tooManyDigits: "This amount is too large."
     case .misplacedSeparator(let decimal): "Use “\(decimal)” for decimals."
     }
   }

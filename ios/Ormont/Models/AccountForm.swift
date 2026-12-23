@@ -24,7 +24,7 @@ enum AccountForm {
   static func serverURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     let withScheme = trimmed.contains("://") ? trimmed : "http://\(trimmed)"
-    guard let url = URL(string: withScheme), let scheme = url.scheme, ["http", "https"].contains(scheme),
+    guard let url = URL(string: withScheme), let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
       url.host()?.isEmpty == false, !trimmed.contains(where: \.isWhitespace)
     else { return nil }
     return url

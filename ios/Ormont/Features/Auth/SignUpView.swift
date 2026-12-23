@@ -66,7 +66,7 @@ struct SignUpView: View {
           submit()
         } label: {
           if store.isWorking {
-            ProgressView().tint(Theme.onAccent)
+            ProgressView("Create account").labelsHidden().tint(Theme.onAccent)
           } else {
             Text("Create account")
           }

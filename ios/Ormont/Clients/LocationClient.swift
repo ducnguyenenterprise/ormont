@@ -20,7 +20,9 @@ extension LocationClient: DependencyKey {
     defer { session.invalidate() }
 
     for try await update in CLLocationUpdate.liveUpdates() {
-      if update.authorizationDenied || update.authorizationDeniedGlobally { throw LocationError.denied }
+      if update.authorizationDenied || update.authorizationDeniedGlobally || update.authorizationRestricted {
+        throw LocationError.denied
+      }
       if let location = update.location { return try await placeName(for: location) }
       if update.locationUnavailable { throw LocationError.unavailable }
     }

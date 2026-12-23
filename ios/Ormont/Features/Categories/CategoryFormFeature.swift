@@ -23,7 +23,7 @@ struct CategoryFormFeature {
       isNew = category == nil
       categoryID = category?.id ?? uuid()
       name = category?.name ?? ""
-      symbol = category?.symbol ?? ExpenseCategory.symbolChoices[0]
+      symbol = category?.symbol ?? ExpenseCategory.symbolChoices[0].symbol
       color = category?.color ?? .brass
     }
   }

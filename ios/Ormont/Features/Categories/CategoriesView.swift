@@ -22,7 +22,7 @@ struct CategoriesView: View {
               store.send(.deleteButtonTapped(category))
             }
           }
-          .accessibilityHint("Edits the category. Swipe for delete.")
+          .accessibilityHint("Edits the category.")
           .accessibilityIdentifier("category-\(category.name)")
         }
       }
@@ -68,7 +68,7 @@ struct CategoriesView: View {
       Text(count, format: .number)
         .font(.subheadline.monospacedDigit())
         .foregroundStyle(Theme.secondary)
-        .accessibilityLabel("\(count) expenses")
+        .accessibilityLabel(count == 1 ? "1 expense" : "\(count) expenses")
     }
     .accessibilityElement(children: .combine)
   }

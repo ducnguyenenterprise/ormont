@@ -7,6 +7,8 @@ struct PrimaryButtonStyle: ButtonStyle {
     configuration.label
       .font(.headline)
       .foregroundStyle(Theme.onAccent)
+      .multilineTextAlignment(.center)
+      .padding(.vertical, Theme.Spacing.s)
       .frame(maxWidth: .infinity, minHeight: 50)
       .padding(.horizontal, Theme.Spacing.l)
       .background(Theme.accent, in: .rect(cornerRadius: Theme.radius))
@@ -19,6 +21,8 @@ struct OutlineButtonStyle: ButtonStyle {
     configuration.label
       .font(.headline)
       .foregroundStyle(Theme.ink)
+      .multilineTextAlignment(.center)
+      .padding(.vertical, Theme.Spacing.s)
       .frame(maxWidth: .infinity, minHeight: 50)
       .padding(.horizontal, Theme.Spacing.l)
       .background(Theme.surface, in: .rect(cornerRadius: Theme.radius))
@@ -69,6 +73,7 @@ struct LabeledInput<Field: View>: View {
       field
         .accessibilityLabel(label)
         .padding(.horizontal, Theme.Spacing.m)
+        .padding(.vertical, Theme.Spacing.s)
         .frame(minHeight: 48)
         .background(Theme.surface, in: .rect(cornerRadius: Theme.radius))
         .overlay(

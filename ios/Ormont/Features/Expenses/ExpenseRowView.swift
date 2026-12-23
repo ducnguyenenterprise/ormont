@@ -4,8 +4,8 @@ struct ExpenseRowView: View {
   let expense: Expense
   let category: ExpenseCategory
   let currency: Currency
-  /// When rows are not grouped by day, each one says when it was.
-  let showsDate: Bool
+  /// When rows are not grouped by day, each one says when it was, with the year if that is not today's.
+  let dateSeenFrom: Day?
 
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.locale) private var locale
@@ -36,7 +36,11 @@ struct ExpenseRowView: View {
   }
 
   private var detail: String {
-    let date = showsDate ? expense.day.date(in: calendar).formatted(.dateTime.day().month().locale(locale)) : nil
+    let date = dateSeenFrom.map { today in
+      var style = Date.FormatStyle.dateTime.day().month()
+      if expense.day.year != today.year { style = style.year() }
+      return expense.day.date(in: calendar).formatted(style.locale(locale))
+    }
     return [date, category.name, expense.location].compactMap(\.self).joined(separator: " · ")
   }
 }

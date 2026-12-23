@@ -48,7 +48,7 @@ struct SignInView: View {
           submit()
         } label: {
           if store.isWorking {
-            ProgressView().tint(Theme.onAccent)
+            ProgressView("Sign in").labelsHidden().tint(Theme.onAccent)
           } else {
             Text("Sign in")
           }

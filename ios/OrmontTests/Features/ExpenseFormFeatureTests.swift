@@ -20,6 +20,7 @@ struct ExpenseFormFeatureTests {
       ExpenseFormFeature()
     } withDependencies: {
       Fixture.apply(to: &$0)
+      $0.continuousClock = TestClock()
       dependencies(&$0)
     }
   }
@@ -145,6 +146,21 @@ struct ExpenseFormFeatureTests {
     await store.finish()
 
     #expect(heard.value == ["Give the expense a title.", "The expense could not be saved. The disk is full."])
+  }
+
+  @Test func givesUpOnALocationThatNeverComes() async {
+    let clock = TestClock()
+    let store = makeStore {
+      $0.continuousClock = clock
+      $0.location.currentPlace = { try await Task.never() }
+    }
+
+    await store.send(.useCurrentLocationButtonTapped) { $0.isLocating = true }
+    await clock.advance(by: ExpenseFormFeature.locationTimeout)
+    await store.receive(\.locationResponse.failure) {
+      $0.isLocating = false
+      $0.locationProblem = .unavailable
+    }
   }
 
   @Test func explainsARefusedLocation() async {

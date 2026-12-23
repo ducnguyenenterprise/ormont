@@ -4,6 +4,9 @@ import Foundation
 /// Adds an expense, or edits one.
 @Reducer
 struct ExpenseFormFeature {
+  /// Leaves time to answer the permission question; indoors a position may never come.
+  static let locationTimeout = Duration.seconds(20)
+
   @ObservableState
   struct State: Equatable {
     let account: Account
@@ -52,7 +55,12 @@ struct ExpenseFormFeature {
     case locationResponse(Result<String, any Error>)
   }
 
+  private enum Cancel {
+    case location
+  }
+
   @Dependency(\.calendar) private var calendar
+  @Dependency(\.continuousClock) private var clock
   @Dependency(\.database) private var database
   @Dependency(\.date.now) private var now
   @Dependency(\.dismiss) private var dismiss
@@ -109,21 +117,29 @@ struct ExpenseFormFeature {
         state.isLocating = true
         state.locationProblem = nil
         state.placeBeforeLocating = state.draft.location
-        return .run { send in
-          await send(.locationResponse(Result { try await location.currentPlace() }))
-        }
+        return .merge(
+          .run { send in
+            await send(.locationResponse(Result { try await location.currentPlace() }))
+          },
+          .run { send in
+            try await clock.sleep(for: Self.locationTimeout)
+            await send(.locationResponse(.failure(LocationError.unavailable)))
+          }
+        )
+        .cancellable(id: Cancel.location, cancelInFlight: true)
 
       case .locationResponse(.success(let place)):
         state.isLocating = false
         // A place typed while the search ran is what the person meant.
-        guard state.draft.location == state.placeBeforeLocating else { return .none }
-        state.draft.location = String(place.prefix(ExpenseDraft.locationLimit))
-        return .none
+        if state.draft.location == state.placeBeforeLocating {
+          state.draft.location = String(place.prefix(ExpenseDraft.locationLimit))
+        }
+        return .cancel(id: Cancel.location)
 
       case .locationResponse(.failure(let error)):
         state.isLocating = false
         state.locationProblem = error as? LocationError ?? .unavailable
-        return .none
+        return .cancel(id: Cancel.location)
       }
     }
   }
