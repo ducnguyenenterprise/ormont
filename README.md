@@ -8,7 +8,7 @@ Ormont works without a server. Optional sync keeps several devices in step throu
 stores only encrypted records.
 
 [Website](https://ducnguyenenterprise.github.io/ormont/) ·
-[Try it in the browser](https://appetize.io/app/b_3kejjykhsueemrils3aaoobcsq?device=iphone17pro&osVersion=27.2&scale=auto)
+[Try it in the browser](https://appetize.io/app/b_ulham3mg7p7frtpbt6sjvpk7am?device=iphone17pro&osVersion=27.2&scale=auto)
 (three minutes a visit; choose **Explore with sample data**) ·
 Films: [25 seconds](https://ducnguyenenterprise.github.io/ormont/media/promo.mp4),
 [every screen in 80 seconds](https://ducnguyenenterprise.github.io/ormont/media/tour.mp4)
