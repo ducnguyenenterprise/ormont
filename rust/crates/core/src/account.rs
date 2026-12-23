@@ -39,12 +39,12 @@ impl Default for KdfParams {
 
 impl KdfParams {
     /// A second device takes these from the sync server, which is not trusted: weaker settings
-    /// would make the auth key cheap to brute-force, huge ones would exhaust the device.
+    /// would make the auth key cheap to brute-force, huge ones would exhaust the device. The lower
+    /// bounds stay where they are when the defaults rise, or older accounts could not be opened.
     fn is_acceptable(self) -> bool {
-        let floor = Self::default();
-        (floor.memory_kib..=1024 * 1024).contains(&self.memory_kib)
-            && (floor.iterations..=16).contains(&self.iterations)
-            && (floor.parallelism..=4).contains(&self.parallelism)
+        (64 * 1024..=256 * 1024).contains(&self.memory_kib)
+            && (3..=16).contains(&self.iterations)
+            && (1..=4).contains(&self.parallelism)
     }
 }
 
@@ -261,7 +261,7 @@ mod tests {
                 ..strong
             },
             KdfParams {
-                memory_kib: u32::MAX,
+                memory_kib: 1024 * 1024,
                 ..strong
             },
             KdfParams {

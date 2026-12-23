@@ -42,4 +42,8 @@ mv "$staging/generated/OrmontCore.swift" "$package/Sources/OrmontCore/"
 rm -rf "$framework"
 xcodebuild -create-xcframework "${slices[@]}" -output "$framework"
 
+# Shows whether the committed library was built from the committed sources.
+(cd "$root" && git ls-files rust/Cargo.toml rust/Cargo.lock rust/crates/core | xargs cat | shasum -a 256 | cut -d " " -f 1) \
+  > "$package/core-sources.sha256"
+
 du -h "$framework"/*/libormont_core.a

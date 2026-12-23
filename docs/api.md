@@ -19,7 +19,7 @@ HTTP and has no rate limit on sign-in: put a TLS proxy with rate limiting in fro
 - Protected endpoints take `Authorization: Bearer <token>`. Tokens last 30 days.
 - A sealed record is `version (1 byte) || nonce (24) || XChaCha20-Poly1305 ciphertext and tag`, with the record
   id as associated data. The server does not look inside.
-- Request bodies are limited to 1 MiB.
+- Request bodies are limited to 1 MiB, and one sealed record to 64 KiB.
 
 Every error has the same shape:
 

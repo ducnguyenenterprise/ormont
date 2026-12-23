@@ -17,6 +17,9 @@ use crate::{
 /// The most records one push takes and one page of a pull returns.
 const BATCH_LIMIT: usize = 100;
 
+/// Many times the longest expense the app can make; keeps a full page of a pull within bounds.
+const MAX_SEALED_LEN: usize = 64 * 1024;
+
 #[derive(Serialize)]
 pub(crate) struct Record {
     pub id: Uuid,
@@ -97,6 +100,13 @@ pub(crate) async fn push(
 ) -> Result<Json<PushOutcome>, ApiError> {
     if request.records.len() > BATCH_LIMIT {
         return Err(ApiError::InvalidInput("at most 100 records per request"));
+    }
+    if request
+        .records
+        .iter()
+        .any(|record| record.sealed.len() > MAX_SEALED_LEN)
+    {
+        return Err(ApiError::InvalidInput("a record is longer than 64 KiB"));
     }
     let outcome = store.apply(session.account_id, request.records).await?;
     Ok(Json(outcome))

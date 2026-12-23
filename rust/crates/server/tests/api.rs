@@ -347,6 +347,7 @@ async fn bad_input_is_explained_not_stored() {
         body[field] = value;
         body
     };
+    let too_long = json!({ "id": COFFEE, "baseSeq": 0, "sealed": bytes(4, 64 * 1024 + 1) });
     let too_many: Vec<Value> = (0..101).map(|_| change(COFFEE, 0, 4)).collect();
     let cases = [
         ("/v1/accounts", with("email", json!("bob"))),
@@ -361,6 +362,7 @@ async fn bad_input_is_explained_not_stored() {
             json!({ "records": [change("expense-1", 0, 4)] }),
         ),
         ("/v1/records", json!({ "records": too_many })),
+        ("/v1/records", json!({ "records": [too_long] })),
     ];
 
     for (path, body) in cases {
