@@ -24,6 +24,9 @@ flowchart LR
 ```
 
 Features hold state and decisions; they reach the outside world only through clients, which tests replace.
+The sample account is the same app over an in-memory database: `DatabaseClient.use(.sample)` switches the
+store behind the client.
+
 Rules that need no side effect (money, days, validation, filtering, merging) are plain types in `Models/`.
 
 ## An expense, from form to server
@@ -65,10 +68,13 @@ A day is stored as a Gregorian `yyyy-MM-dd` without a time zone, and an amount a
 - The device keeps the later `updatedAt` (on a tie, the server's) and pushes again if its own won. After three
   rounds of conflicts, what is left waits for the next sync.
 - Deleting keeps the row as a tombstone, so the deletion travels like any other change.
+- A new session, whether the first or after a refused token, starts by treating every record as unsent and
+  pulling from the beginning. A server that lost its data is filled again this way, and one that did not
+  settles on the records it already has.
 - Sync runs when the app starts or returns to the foreground, after changes, on pull to refresh and on
   **Sync now**. With the server out of reach, changes stay on the device and the app says so.
 - A server that already has another account under the same email is never merged into; the person is offered
-  sign-out and sign-in. Changing the server address sends everything again.
+  sign-out and sign-in.
 
 The HTTP API is described in [api.md](api.md).
 
@@ -78,6 +84,12 @@ The HTTP API is described in [api.md](api.md).
   plain HTTP for local networking only.
 - **The server sees** email addresses, record ids, record counts, sizes and times. It does not see what a
   record is, its date or amount, or whether it was deleted.
+- **The server could hand out an older version of a record.** A sealed record proves its id and its key, not
+  that it is the latest; detecting a rollback needs state shared between devices.
+- **A server restored from an older backup goes unnoticed while the session is still valid.** Signing in again
+  repairs it.
+- **Sign-up tells whether an email is registered** (409). The sign-in challenge does not: it answers unknown
+  emails with stable, made-up parameters.
 - **A weak password can be guessed offline** by whoever holds the server's database, at one Argon2id run per
   guess: it contains the salt and the sealed data key.
 - **The database on the device is not encrypted by the app.** It relies on iOS file protection. Signing out

@@ -49,7 +49,8 @@ With the server running, two simulators on the same Mac are enough.
 
 ## Tests
 
-The lanes need Ruby with Bundler, Rust, and the iPhone 17 and iPad Pro 11-inch (M5) simulators.
+The lanes need Rust, the iPhone 17 and iPad Pro 11-inch (M5) simulators, and Ruby 3.3 or later with Bundler.
+The Ruby in macOS is too old; `brew install ruby` works.
 
 ```sh
 bundle install
