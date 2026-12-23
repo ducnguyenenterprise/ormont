@@ -7,6 +7,10 @@ A private expense tracker for iPhone and iPad. Know where it goes. Keep it to yo
 Ormont works without a server. Optional sync keeps several devices in step through a small server that
 stores only encrypted records.
 
+[Website](https://ducnguyenenterprise.github.io/ormont/) ·
+[Try it in the browser](https://appetize.io/app/b_3kejjykhsueemrils3aaoobcsq?device=iphone17pro&osVersion=27.2&scale=auto)
+(three minutes a visit; choose **Explore with sample data**)
+
 | Expenses | Edit an expense | Dark |
 |---|---|---|
 | <img src="docs/images/iphone-list.png" width="240" alt="Expense list on iPhone"> | <img src="docs/images/iphone-form.png" width="240" alt="Expense form on iPhone"> | <img src="docs/images/iphone-dark.png" width="240" alt="Expense list on iPhone in dark mode"> |
