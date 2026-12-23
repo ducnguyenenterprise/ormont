@@ -48,9 +48,15 @@ struct AppDriver {
     field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count) + text)
   }
 
-  /// iOS offers to invent a password; the flows type their own.
+  /// iOS offers to invent a password; the flows type their own. A slow machine shows an empty panel for
+  /// several seconds before the offer or the keyboard, and letters typed meanwhile are lost.
   func declinePasswordSuggestion() -> Bool {
-    guard app.buttons["GenerateStrongPasswordButton"].waitForExistence(timeout: 2) else { return false }
+    let offer = app.buttons["GenerateStrongPasswordButton"]
+    var waits = 0
+    while !offer.waitForExistence(timeout: 2) && !app.keyboards.firstMatch.exists && waits < 10 {
+      waits += 1
+    }
+    guard offer.exists else { return false }
     app.buttons["xmark"].tap()
     return true
   }
