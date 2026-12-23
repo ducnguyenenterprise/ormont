@@ -21,10 +21,9 @@ env:
 jobs:
   rust:
     name: Rust
-    runs-on: macos-26
+    # Nothing here needs a Mac, and Mac runners are scarce.
+    runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode.app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
