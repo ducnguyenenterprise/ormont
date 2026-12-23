@@ -1,0 +1,556 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0C0000000000000000000220 = {
+			isa = PBXBuildFile;
+			productRef = 0C0000000000000000000210;
+		};
+		0C0000000000000000000221 = {
+			isa = PBXBuildFile;
+			productRef = 0C0000000000000000000211;
+		};
+		0C0000000000000000000222 = {
+			isa = PBXBuildFile;
+			productRef = 0C0000000000000000000212;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0C000000000000000000012A = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0C0000000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = 0C0000000000000000000100;
+			remoteInfo = Ormont;
+		};
+		0C000000000000000000014A = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0C0000000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = 0C0000000000000000000100;
+			remoteInfo = Ormont;
+		};
+		0C000000000000000000016A = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0C0000000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = 0C0000000000000000000100;
+			remoteInfo = Ormont;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0C0000000000000000000004 /* Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		0C0000000000000000000102 /* Ormont.app */ = {
+			isa = PBXFileReference;
+			includeInIndex = 0;
+			sourceTree = BUILT_PRODUCTS_DIR;
+			explicitFileType = wrapper.application;
+			path = Ormont.app;
+		};
+		0C0000000000000000000122 /* OrmontTests.xctest */ = {
+			isa = PBXFileReference;
+			includeInIndex = 0;
+			sourceTree = BUILT_PRODUCTS_DIR;
+			explicitFileType = wrapper.cfbundle;
+			path = OrmontTests.xctest;
+		};
+		0C0000000000000000000142 /* OrmontIntegrationTests.xctest */ = {
+			isa = PBXFileReference;
+			includeInIndex = 0;
+			sourceTree = BUILT_PRODUCTS_DIR;
+			explicitFileType = wrapper.cfbundle;
+			path = OrmontIntegrationTests.xctest;
+		};
+		0C0000000000000000000162 /* OrmontUITests.xctest */ = {
+			isa = PBXFileReference;
+			includeInIndex = 0;
+			sourceTree = BUILT_PRODUCTS_DIR;
+			explicitFileType = wrapper.cfbundle;
+			path = OrmontUITests.xctest;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		0C0000000000000000000101 /* Ormont */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Ormont;
+			sourceTree = "<group>";
+		};
+		0C0000000000000000000121 /* OrmontTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OrmontTests;
+			sourceTree = "<group>";
+		};
+		0C0000000000000000000141 /* OrmontIntegrationTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OrmontIntegrationTests;
+			sourceTree = "<group>";
+		};
+		0C0000000000000000000161 /* OrmontUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OrmontUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0C0000000000000000000104 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (0C0000000000000000000220, 0C0000000000000000000221, 0C0000000000000000000222, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C0000000000000000000124 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C0000000000000000000144 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C0000000000000000000164 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0C0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (0C0000000000000000000101, 0C0000000000000000000121, 0C0000000000000000000141, 0C0000000000000000000161, 0C0000000000000000000004, 0C0000000000000000000003, );
+			sourceTree = "<group>";
+		};
+		0C0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (0C0000000000000000000102, 0C0000000000000000000122, 0C0000000000000000000142, 0C0000000000000000000162, );
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0C0000000000000000000100 /* Ormont */ = {
+			isa = PBXNativeTarget;
+			name = Ormont;
+			productName = Ormont;
+			productReference = 0C0000000000000000000102;
+			buildConfigurationList = 0C0000000000000000000106;
+			buildPhases = (0C0000000000000000000103, 0C0000000000000000000104, 0C0000000000000000000105, );
+			buildRules = ();
+			fileSystemSynchronizedGroups = (0C0000000000000000000101, );
+			dependencies = ();
+			packageProductDependencies = (0C0000000000000000000210, 0C0000000000000000000211, 0C0000000000000000000212, );
+			productType = "com.apple.product-type.application";
+		};
+		0C0000000000000000000120 /* OrmontTests */ = {
+			isa = PBXNativeTarget;
+			name = OrmontTests;
+			productName = OrmontTests;
+			productReference = 0C0000000000000000000122;
+			buildConfigurationList = 0C0000000000000000000126;
+			buildPhases = (0C0000000000000000000123, 0C0000000000000000000124, 0C0000000000000000000125, );
+			buildRules = ();
+			fileSystemSynchronizedGroups = (0C0000000000000000000121, );
+			dependencies = (0C0000000000000000000129, );
+			packageProductDependencies = ();
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		0C0000000000000000000140 /* OrmontIntegrationTests */ = {
+			isa = PBXNativeTarget;
+			name = OrmontIntegrationTests;
+			productName = OrmontIntegrationTests;
+			productReference = 0C0000000000000000000142;
+			buildConfigurationList = 0C0000000000000000000146;
+			buildPhases = (0C0000000000000000000143, 0C0000000000000000000144, 0C0000000000000000000145, );
+			buildRules = ();
+			fileSystemSynchronizedGroups = (0C0000000000000000000141, );
+			dependencies = (0C0000000000000000000149, );
+			packageProductDependencies = ();
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		0C0000000000000000000160 /* OrmontUITests */ = {
+			isa = PBXNativeTarget;
+			name = OrmontUITests;
+			productName = OrmontUITests;
+			productReference = 0C0000000000000000000162;
+			buildConfigurationList = 0C0000000000000000000166;
+			buildPhases = (0C0000000000000000000163, 0C0000000000000000000164, 0C0000000000000000000165, );
+			buildRules = ();
+			fileSystemSynchronizedGroups = (0C0000000000000000000161, );
+			dependencies = (0C0000000000000000000169, );
+			packageProductDependencies = ();
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0C0000000000000000000001 = {
+			isa = PBXProject;
+			buildConfigurationList = 0C0000000000000000000005;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base, );
+			mainGroup = 0C0000000000000000000002;
+			productRefGroup = 0C0000000000000000000003;
+			projectDirPath = "";
+			projectRoot = "";
+			packageReferences = (0C0000000000000000000200, 0C0000000000000000000201, 0C0000000000000000000202, );
+			preferredProjectObjectVersion = 77;
+			targets = (0C0000000000000000000100, 0C0000000000000000000120, 0C0000000000000000000140, 0C0000000000000000000160, );
+			attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700; TargetAttributes = {0C0000000000000000000100 = {CreatedOnToolsVersion = 27.3; }; 0C0000000000000000000120 = {TestTargetID = 0C0000000000000000000100; }; 0C0000000000000000000140 = {TestTargetID = 0C0000000000000000000100; }; 0C0000000000000000000160 = {TestTargetID = 0C0000000000000000000100; }; }; };
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0C0000000000000000000105 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C0000000000000000000125 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C0000000000000000000145 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C0000000000000000000165 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0C0000000000000000000103 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C0000000000000000000123 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C0000000000000000000143 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C0000000000000000000163 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0C0000000000000000000129 = {
+			isa = PBXTargetDependency;
+			target = 0C0000000000000000000100;
+			targetProxy = 0C000000000000000000012A;
+		};
+		0C0000000000000000000149 = {
+			isa = PBXTargetDependency;
+			target = 0C0000000000000000000100;
+			targetProxy = 0C000000000000000000014A;
+		};
+		0C0000000000000000000169 = {
+			isa = PBXTargetDependency;
+			target = 0C0000000000000000000100;
+			targetProxy = 0C000000000000000000016A;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0C0000000000000000000107 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Ormont;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Ormont uses your location only to fill in the place of an expense when you ask it to.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ormont.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+		};
+		0C0000000000000000000108 /* Release */ = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Ormont;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Ormont uses your location only to fill in the place of an expense when you ask it to.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ormont.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+		};
+		0C0000000000000000000127 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ormont.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ormont.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Ormont";
+			};
+		};
+		0C0000000000000000000128 /* Release */ = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ormont.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ormont.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Ormont";
+			};
+		};
+		0C0000000000000000000147 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ormont.app.integrationtests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ormont.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Ormont";
+			};
+		};
+		0C0000000000000000000148 /* Release */ = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ormont.app.integrationtests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ormont.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Ormont";
+			};
+		};
+		0C0000000000000000000167 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ormont.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Ormont;
+			};
+		};
+		0C0000000000000000000168 /* Release */ = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ormont.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Ormont;
+			};
+		};
+		0C0000000000000000000006 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+		};
+		0C0000000000000000000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+				VALIDATE_PRODUCT = YES;
+			};
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0C0000000000000000000106 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (0C0000000000000000000107, 0C0000000000000000000108, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0C0000000000000000000126 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (0C0000000000000000000127, 0C0000000000000000000128, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0C0000000000000000000146 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (0C0000000000000000000147, 0C0000000000000000000148, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0C0000000000000000000166 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (0C0000000000000000000167, 0C0000000000000000000168, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0C0000000000000000000005 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (0C0000000000000000000006, 0C0000000000000000000007, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		0C0000000000000000000202 = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = OrmontCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		0C0000000000000000000200 = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-composable-architecture";
+			requirement = {kind = exactVersion; version = 1.27.1; };
+		};
+		0C0000000000000000000201 = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/groue/GRDB.swift";
+			requirement = {kind = exactVersion; version = 7.12.1; };
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0C0000000000000000000210 /* ComposableArchitecture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0C0000000000000000000200;
+			productName = ComposableArchitecture;
+		};
+		0C0000000000000000000211 /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0C0000000000000000000201;
+			productName = GRDB;
+		};
+		0C0000000000000000000212 /* OrmontCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OrmontCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 0C0000000000000000000001;
+}
