@@ -5,7 +5,7 @@ struct ExpenseFormView: View {
   @Bindable var store: StoreOf<ExpenseFormFeature>
 
   @Environment(\.openURL) private var openURL
-  @FocusState private var isTitleFocused: Bool
+  @FocusState private var focus: ExpenseDraft.Field?
 
   var body: some View {
     NavigationStack {
@@ -13,13 +13,14 @@ struct ExpenseFormView: View {
         Section {
           FieldRow(message: store.messages[.title]) {
             TextField("Title", text: $store.draft.title)
-              .focused($isTitleFocused)
+              .focused($focus, equals: .title)
           }
           FieldRow(message: store.messages[.amount]) {
             HStack {
               TextField("Amount", text: $store.draft.amountText)
                 .keyboardType(store.account.currency.fractionDigits == 0 ? .numberPad : .decimalPad)
                 .font(.amount)
+                .focused($focus, equals: .amount)
               Text(store.account.currency.code)
                 .foregroundStyle(Theme.secondary)
             }
@@ -41,6 +42,7 @@ struct ExpenseFormView: View {
           FieldRow(message: store.messages[.notes]) {
             TextField("Anything worth remembering", text: $store.draft.notes, axis: .vertical)
               .lineLimit(3...8)
+              .focused($focus, equals: .notes)
               .accessibilityLabel("Notes")
           }
           if store.draft.notes.count > ExpenseDraft.notesLimit - 100 {
@@ -67,11 +69,14 @@ struct ExpenseFormView: View {
           Button("Cancel") { store.send(.cancelButtonTapped) }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button("Save") { store.send(.saveButtonTapped) }
-            .disabled(store.isSaving)
+          Button("Save") {
+            store.send(.saveButtonTapped)
+            if let invalid = store.messages.firstInvalid { focus = invalid.field }
+          }
+          .disabled(store.isSaving)
         }
       }
-      .onAppear { isTitleFocused = store.original == nil }
+      .onAppear { if store.original == nil { focus = .title } }
     }
   }
 
@@ -118,6 +123,7 @@ struct ExpenseFormView: View {
     Section("Location (optional)") {
       FieldRow(message: store.messages[.location]) {
         TextField("Place", text: $store.draft.location)
+          .focused($focus, equals: .location)
       }
       if store.isLocating {
         HStack(spacing: Theme.Spacing.s) {

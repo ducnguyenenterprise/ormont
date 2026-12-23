@@ -19,16 +19,6 @@ run() {
     -derivedDataPath "$derived" -skipMacroValidation -quiet "$@"
 }
 
-# The simulator saves what the screen shows as a portrait picture, whichever way it is held.
-turn_upright() {
-  for picture in "$1"/*.png; do
-    size=$(sips -g pixelWidth -g pixelHeight "$picture" | awk '/pixel/ { printf "%s ", $2 }')
-    if [ "${size%% *}" -lt "$(echo "$size" | awk '{ print $2 }')" ]; then
-      sips -r 270 "$picture" >/dev/null
-    fi
-  done
-}
-
 xcrun simctl bootstatus "$udid" -b >/dev/null
 xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3
 xcrun simctl privacy "$udid" revoke location com.ormont.app
@@ -47,7 +37,6 @@ for appearance in ${APPEARANCES:-light dark}; do
     run test-without-building -only-testing:OrmontUITests/ScreenshotTests \
       -only-testing:OrmontTests/ScreenRenderTests ||
       echo "Some captures failed for $appearance $orientation." >&2
-    if [ "$orientation" = landscape ]; then turn_upright "$output/$appearance-$orientation"; fi
   done
 done
 

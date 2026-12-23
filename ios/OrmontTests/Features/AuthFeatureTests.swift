@@ -45,8 +45,13 @@ struct AuthFeatureTests {
 
 @MainActor
 struct SignUpFeatureTests {
-  @Test func showsWhatIsWrongNextToEachField() async {
-    let store = TestStore(initialState: SignUpFeature.State()) { SignUpFeature() }
+  @Test func showsWhatIsWrongNextToEachFieldAndReadsOutTheFirst() async {
+    let heard = LockIsolated<[String]>([])
+    let store = TestStore(initialState: SignUpFeature.State()) {
+      SignUpFeature()
+    } withDependencies: {
+      $0.announce = { message in heard.withValue { $0.append(message) } }
+    }
 
     await store.send(\.binding.confirmation, "x") { $0.confirmation = "x" }
     await store.send(.submitButtonTapped) {
@@ -56,6 +61,8 @@ struct SignUpFeatureTests {
         .confirmation: "The passwords do not match.",
       ]
     }
+    await store.finish()
+    #expect(heard.value == ["Enter an email address, like name@example.com."])
     await store.send(\.binding.email, "mai@example.com") {
       $0.email = "mai@example.com"
       $0.messages[.email] = nil
@@ -126,10 +133,12 @@ struct SignInFeatureTests {
   }
 
   @Test func saysWhenThePasswordIsWrong() async {
+    let heard = LockIsolated<[String]>([])
     let store = TestStore(initialState: filled()) {
       SignInFeature()
     } withDependencies: {
       $0.accounts.signIn = { _, _, _, _ in throw AccountError.wrongPassword }
+      $0.announce = { message in heard.withValue { $0.append(message) } }
     }
 
     await store.send(.submitButtonTapped) { $0.isWorking = true }
@@ -137,6 +146,8 @@ struct SignInFeatureTests {
       $0.isWorking = false
       $0.failure = "The email or password is not right."
     }
+    await store.finish()
+    #expect(heard.value == ["The email or password is not right."])
   }
 
   @Test func replacesTheLocalAccountOnlyAfterBeingAsked() async {

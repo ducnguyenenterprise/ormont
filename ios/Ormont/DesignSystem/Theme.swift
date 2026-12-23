@@ -8,7 +8,7 @@ enum Theme {
   static let ink = Color(light: 0x171512, dark: 0xF3EDE1)
   static let secondary = Color(light: 0x6B645A, dark: 0xA89F91)
   static let hairline = Color(light: 0xE3DCCF, dark: 0x2C2823)
-  static let accent = Color(light: 0x8C6A2F, dark: 0xD2AE6D)
+  static let accent = Color(light: 0x89672D, dark: 0xD2AE6D)
   /// Text and symbols placed on an accent fill.
   static let onAccent = Color(light: 0xFFFDF8, dark: 0x0F0E0C)
   static let negative = Color(light: 0xA23B2E, dark: 0xE07A6B)

@@ -65,6 +65,24 @@ struct ExpensesFeatureTests {
     }
   }
 
+  @Test func readsOutADeletionAndThatItCanBeUndone() async {
+    let heard = LockIsolated<[String]>([])
+    let store = TestStore(initialState: loadedState([expense])) {
+      ExpensesFeature()
+    } withDependencies: {
+      Fixture.apply(to: &$0)
+      $0.announce = { message in heard.withValue { $0.append(message) } }
+      $0.continuousClock = ImmediateClock()
+      $0.database.deleteExpense = { _, _ in }
+    }
+
+    await store.send(.deleteButtonTapped(expense.id)) { $0.deleted = expense }
+    await store.receive(\.undoExpired) { $0.deleted = nil }
+    await store.finish()
+
+    #expect(heard.value == ["Deleted “Lunch”. Undo is available."])
+  }
+
   @Test func offersUndoAfterDeleting() async {
     let calls = LockIsolated<[String]>([])
     var state = loadedState([expense])

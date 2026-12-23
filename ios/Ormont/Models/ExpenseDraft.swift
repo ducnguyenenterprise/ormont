@@ -6,7 +6,8 @@ struct ExpenseDraft: Equatable, Sendable {
   static let locationLimit = 120
   static let notesLimit = 500
 
-  enum Field: Hashable, Sendable {
+  /// In the order the form shows them.
+  enum Field: CaseIterable, Sendable {
     case title, amount, date, location, notes
   }
 
@@ -83,6 +84,7 @@ extension Money.ParseError {
     case .tooManyDecimals(0): "This currency has no decimals."
     case .tooManyDecimals(let allowed): "Use at most \(allowed) decimals."
     case .tooManyDigits: "Use at most \(Money.maxDigits) digits."
+    case .misplacedSeparator(let decimal): "Use “\(decimal)” for decimals."
     }
   }
 }

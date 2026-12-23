@@ -23,9 +23,25 @@ struct MoneyTests {
     ("de_DE", "12.50"), ("de_DE", "0.500"), ("de_DE", ".500"), ("en_US", "12,50"), ("en_US", "1,25.00"),
   ])
   func refusesAMisplacedGroupingSeparator(locale: String, text: String) {
-    #expect(throws: Money.ParseError.notANumber) {
-      try Money.parse(text, currency: .usd, locale: Locale(identifier: locale))
+    let locale = Locale(identifier: locale)
+    #expect(throws: Money.ParseError.misplacedSeparator(decimal: locale.decimalSeparator!)) {
+      try Money.parse(text, currency: .usd, locale: locale)
     }
+  }
+
+  @Test(arguments: ["1,2,345", "12,345,67", "1,23,456,789", "1,2345"])
+  func refusesGroupsOfTheWrongSize(text: String) {
+    #expect(throws: Money.ParseError.misplacedSeparator(decimal: ".")) {
+      try Money.parse(text, currency: .usd, locale: us)
+    }
+  }
+
+  @Test func readsIndianGrouping() throws {
+    #expect(try Money.parse("12,34,567", currency: .usd, locale: Locale(identifier: "en_IN")) == 123_456_700)
+  }
+
+  @Test func namesTheDecimalSeparatorToUse() {
+    #expect(Money.ParseError.misplacedSeparator(decimal: ",").message == "Use “,” for decimals.")
   }
 
   @Test(arguments: [("de_DE", "1.250,50"), ("en_US", "1,250.50")])
@@ -65,7 +81,7 @@ struct MoneyTests {
 
   @Test func editingTextReadsBackToTheSameAmount() throws {
     for currency in Currency.allCases {
-      for locale in [us, vietnam] {
+      for locale in [us, vietnam, Locale(identifier: "ar_EG"), Locale(identifier: "fa_IR")] {
         let text = Money.editingText(1_234_567, currency: currency, locale: locale)
         #expect(try Money.parse(text, currency: currency, locale: locale) == 1_234_567)
       }

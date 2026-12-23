@@ -40,12 +40,12 @@ struct Day: Hashable, Sendable, Comparable, CustomStringConvertible {
 }
 
 extension Calendar {
-  /// Days are stored as Gregorian dates, so that they mean the same on every device. Only the time zone
-  /// is taken from the calendar the person has chosen.
+  /// Days are stored as Gregorian dates, so that they mean the same on every device. The time zone is
+  /// the device's, and follows it when the person travels.
   static func gregorian(matching device: Calendar) -> Calendar {
     var calendar = Calendar(identifier: .gregorian)
     calendar.locale = device.locale
-    calendar.timeZone = device.timeZone
+    calendar.timeZone = .autoupdatingCurrent
     return calendar
   }
 }

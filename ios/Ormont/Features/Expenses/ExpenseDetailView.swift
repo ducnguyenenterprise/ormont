@@ -73,7 +73,7 @@ struct ExpenseDetailView: View {
         Button("Delete expense", systemImage: "trash", role: .destructive) {
           store.send(.deleteButtonTapped(expense.id), animation: .default)
         }
-        .tint(Theme.negative)
+        .foregroundStyle(Theme.negative)
         .frame(minHeight: 44)
       }
       .padding(Theme.Spacing.xl)

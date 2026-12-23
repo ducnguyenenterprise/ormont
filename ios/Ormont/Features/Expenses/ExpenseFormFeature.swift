@@ -15,6 +15,8 @@ struct ExpenseFormFeature {
     var isSaving = false
     var failure: String?
     var isLocating = false
+    /// What the location field held when the search began.
+    var placeBeforeLocating = ""
     var locationProblem: LocationError?
 
     init(account: Account, categories: [ExpenseCategory], editing original: Expense? = nil) {
@@ -82,7 +84,7 @@ struct ExpenseFormFeature {
           saved = try expense(from: state)
         } catch {
           state.messages = error.messages
-          return .none
+          return .announce(error.messages.firstInvalid?.message)
         }
         state.messages = [:]
         state.isSaving = true
@@ -101,17 +103,20 @@ struct ExpenseFormFeature {
       case .saveFailed(let error):
         state.isSaving = false
         state.failure = "The expense could not be saved. \(error.localizedDescription)"
-        return .none
+        return .announce(state.failure)
 
       case .useCurrentLocationButtonTapped:
         state.isLocating = true
         state.locationProblem = nil
+        state.placeBeforeLocating = state.draft.location
         return .run { send in
           await send(.locationResponse(Result { try await location.currentPlace() }))
         }
 
       case .locationResponse(.success(let place)):
         state.isLocating = false
+        // A place typed while the search ran is what the person meant.
+        guard state.draft.location == state.placeBeforeLocating else { return .none }
         state.draft.location = String(place.prefix(ExpenseDraft.locationLimit))
         return .none
 

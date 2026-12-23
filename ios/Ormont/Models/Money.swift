@@ -10,12 +10,19 @@ enum Money {
     case notPositive
     case tooManyDecimals(allowed: Int)
     case tooManyDigits
+    case misplacedSeparator(decimal: String)
   }
 
   /// Reads what a person typed, using the locale's decimal and grouping separators.
   static func parse(_ text: String, currency: Currency, locale: Locale) throws(ParseError) -> Int64 {
     let decimalSeparator = locale.decimalSeparator ?? "."
-    let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    // Arabic, Persian and other decimal digits are read as the numbers they are.
+    let input = String(
+      text.trimmingCharacters(in: .whitespacesAndNewlines).map { character in
+        guard let value = character.wholeNumberValue, value < 10 else { return character }
+        return Character("\(value)")
+      }
+    )
     guard !input.isEmpty else { throw .empty }
 
     let parts = input.components(separatedBy: decimalSeparator)
@@ -23,7 +30,11 @@ enum Money {
     let groups = locale.groupingSeparator.map { parts[0].components(separatedBy: $0) } ?? [parts[0]]
     // A separator anywhere else is a slip, and dropping it would change the amount a hundredfold.
     if groups.count > 1 {
-      guard groups[0].first != "0", !groups[0].isEmpty, groups.last?.count == 3 else { throw .notANumber }
+      // Three digits to a group, or two before the last three, as in India: 12,34,567.
+      let middle = groups.dropFirst().dropLast()
+      guard groups[0].first != "0", !groups[0].isEmpty, groups.last?.count == 3,
+        middle.allSatisfy({ $0.count == 3 }) || middle.allSatisfy({ $0.count == 2 })
+      else { throw .misplacedSeparator(decimal: decimalSeparator) }
     }
     let ungrouped = groups.joined()
     let fraction = parts.count == 2 ? parts[1] : ""

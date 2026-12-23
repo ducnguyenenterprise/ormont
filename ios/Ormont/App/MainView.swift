@@ -1,6 +1,9 @@
 import ComposableArchitecture
 import SwiftUI
 
+/// Narrower than this the filter sidebar covers the list, as on a large iPhone on its side (956 pt).
+private let threeColumnWidth: CGFloat = 1_100
+
 /// A stack of screens on a narrow display; three columns where there is room.
 struct MainView: View {
   @Bindable var store: StoreOf<MainFeature>
@@ -23,9 +26,9 @@ struct MainView: View {
           ExpenseDetailView(store: expenses, id: store.expenses.selectedID)
         }
         .navigationSplitViewStyle(.balanced)
-        // Three columns need a wide screen; upright, the filters give way to the list and the detail.
+        // With less width the filters give way to the list and the detail.
         .onGeometryChange(for: Bool.self) {
-          $0.size.width > $0.size.height
+          $0.size.width >= threeColumnWidth
         } action: { isWide in
           columns = isWide ? .all : .doubleColumn
         }
@@ -35,6 +38,14 @@ struct MainView: View {
     }
     .sheet(isPresented: $store.isSettingsPresented) {
       SettingsView(store: store.scope(state: \.settings, action: \.settings))
+    }
+    .alert(
+      "Sign out failed",
+      isPresented: Binding(get: { store.signOutFailure != nil }, set: { if !$0 { store.signOutFailure = nil } })
+    ) {
+      Button("OK", role: .cancel) {}
+    } message: {
+      Text(store.signOutFailure ?? "")
     }
     .task { await store.send(.task).finish() }
     .onChange(of: scenePhase) { _, phase in

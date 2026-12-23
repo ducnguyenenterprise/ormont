@@ -3,7 +3,8 @@ import Foundation
 
 @Reducer
 struct SignInFeature {
-  enum Field: Hashable {
+  /// In the order the form shows them.
+  enum Field: CaseIterable {
     case email, password, server
   }
 
@@ -59,7 +60,7 @@ struct SignInFeature {
         guard !state.isWorking else { return .none }
         state.failure = nil
         state.messages = Self.messages(for: state)
-        guard state.messages.isEmpty else { return .none }
+        guard state.messages.isEmpty else { return .announce(state.messages.firstInvalid?.message) }
         return signIn(&state, replacingLocal: false)
 
       case .alert(.presented(.replaceLocalAccount)):
@@ -76,7 +77,8 @@ struct SignInFeature {
         } else {
           state.failure = Self.explain(error)
         }
-        return .none
+        // The alert reads itself out.
+        return .announce(state.failure)
 
       case .alert, .delegate:
         return .none

@@ -126,6 +126,7 @@ struct ExpensesFeature {
         state.deleted = expense
         if state.selectedID == id { state.selectedID = nil }
         return .merge(
+          .announce("Deleted “\(expense.title)”. Undo is available."),
           .run { [account = state.account.id] send in
             do {
               try await database.deleteExpense(id, account)

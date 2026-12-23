@@ -30,7 +30,7 @@ struct SignUpView: View {
             .textContentType(.newPassword)
             .focused($focus, equals: .confirmation)
             .submitLabel(.join)
-            .onSubmit { store.send(.submitButtonTapped) }
+            .onSubmit { submit() }
         }
         LabeledInput(label: "Currency") {
           // A menu of its own, because a menu-style picker clips its title at large text sizes.
@@ -63,8 +63,7 @@ struct SignUpView: View {
         FieldMessage(message: store.failure)
 
         Button {
-          focus = nil
-          store.send(.submitButtonTapped)
+          submit()
         } label: {
           if store.isWorking {
             ProgressView().tint(Theme.onAccent)
@@ -83,6 +82,18 @@ struct SignUpView: View {
     .scrollDismissesKeyboard(.interactively)
     .screenBackground()
     .navigationTitle("Create account")
+    // A refusal that only the answer could bring, such as an email already in use.
+    .onChange(of: store.isWorking) { focusFirstInvalid() }
+  }
+
+  private func submit() {
+    focus = nil
+    store.send(.submitButtonTapped)
+    focusFirstInvalid()
+  }
+
+  private func focusFirstInvalid() {
+    if let invalid = store.messages.firstInvalid { focus = invalid.field }
   }
 
   private func title(of currency: Currency) -> String {

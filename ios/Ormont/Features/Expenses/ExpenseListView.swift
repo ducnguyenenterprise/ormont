@@ -162,6 +162,7 @@ struct ExpenseListView: View {
       )
     }
     .buttonStyle(.plain)
+    .accessibilityIdentifier("expense-row")
     .listRowBackground(store.selectedID == expense.id ? Theme.accent.opacity(0.14) : Theme.surface)
     .listRowSeparatorTint(Theme.hairline)
     .accessibilityAddTraits(store.selectedID == expense.id ? .isSelected : [])

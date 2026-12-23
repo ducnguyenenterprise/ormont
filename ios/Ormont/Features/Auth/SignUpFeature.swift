@@ -2,7 +2,8 @@ import ComposableArchitecture
 
 @Reducer
 struct SignUpFeature {
-  enum Field: Hashable {
+  /// In the order the form shows them.
+  enum Field: CaseIterable {
     case email, password, confirmation
   }
 
@@ -45,7 +46,7 @@ struct SignUpFeature {
         guard !state.isWorking else { return .none }
         state.failure = nil
         state.messages = Self.messages(for: state)
-        guard state.messages.isEmpty else { return .none }
+        guard state.messages.isEmpty else { return .announce(state.messages.firstInvalid?.message) }
         state.isWorking = true
         let email = AccountForm.normalizedEmail(state.email)
         return .run { [password = state.password, currency = state.currency] send in
@@ -63,7 +64,7 @@ struct SignUpFeature {
         } else {
           state.failure = "The account could not be created. \(error.localizedDescription)"
         }
-        return .none
+        return .announce(state.messages[.email] ?? state.failure)
 
       case .delegate:
         return .none

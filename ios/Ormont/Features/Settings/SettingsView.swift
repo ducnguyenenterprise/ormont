@@ -46,7 +46,7 @@ struct SettingsView: View {
           Button(store.account.isSample ? "Leave sample" : "Sign out", role: .destructive) {
             store.send(.signOutButtonTapped)
           }
-          .tint(Theme.negative)
+          .foregroundStyle(Theme.negative)
           .frame(maxWidth: .infinity)
         } footer: {
           Text(

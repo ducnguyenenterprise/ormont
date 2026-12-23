@@ -22,6 +22,8 @@ class ExpenseFlowTests: XCTestCase {
     driver.addExpense("Lunch", amount: "12.50")
     driver.expect(driver.row("$12.50"))
 
+    // On a short screen the month summary pushes the first row under the search field.
+    driver.scroll(to: driver.row("Lunch"))
     driver.tap(driver.row("Lunch"))
     driver.tap(driver.button("Edit"))
     driver.replaceText(of: driver.app.textFields["Title"], with: "Dinner")
@@ -49,10 +51,46 @@ class ExpenseFlowTests: XCTestCase {
   }
 
   @MainActor
-  func testSearchFilterAndSort() {
+  func testARefusedFormPutsTheCursorOnTheFirstFieldToFix() {
+    let driver = start()
+    driver.tap(driver.button("Create account"))
+    driver.tap(driver.app.buttons["sign-up-submit"])
+    expectFocus(driver.app.textFields["Email"])
+    driver.tap(driver.app.navigationBars.buttons.firstMatch)
+
+    driver.signUp(email: "mai@example.com")
+    driver.tap(driver.button("Add expense"))
+    driver.type("Lunch", into: driver.app.textFields["Title"])
+    driver.tap(driver.button("Save"))
+    expectFocus(driver.app.textFields["Amount"])
+    driver.tap(driver.button("Cancel"))
+  }
+
+  @MainActor
+  private func expectFocus(_ field: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+    let focused = expectation(for: NSPredicate(format: "hasKeyboardFocus == true"), evaluatedWith: field)
+    XCTAssertEqual(XCTWaiter().wait(for: [focused], timeout: 5), .completed, file: file, line: line)
+  }
+
+  @MainActor
+  func testTurningTheDeviceNeverLaysTheFiltersOverTheList() {
     let driver = start(sample: true)
     driver.expect(driver.row("Morning flat white"))
 
+    XCUIDevice.shared.orientation = .portrait
+    XCUIDevice.shared.orientation = .landscapeLeft
+
+    // Where the filters are on screen at all they stand beside the list.
+    let sidebar = driver.button("Manage categories")
+    if sidebar.waitForExistence(timeout: 3) {
+      XCTAssertLessThan(sidebar.frame.maxX, driver.row("Morning flat white").frame.minX)
+    }
+  }
+
+  @MainActor
+  func testSearchFilterAndSort() {
+    let driver = start(sample: true)
+    driver.expect(driver.row("Morning flat white"))
     driver.filter(byCategory: "Health")
     driver.expect(driver.row("Pharmacy"))
     driver.expectGone(driver.row("Morning flat white"))
@@ -61,7 +99,9 @@ class ExpenseFlowTests: XCTestCase {
 
     driver.tap(driver.button("Sort"))
     driver.tap(driver.button("Highest amount"))
-    driver.expect(driver.row("Guesthouse, two nights"))
+    let first = driver.app.buttons.matching(identifier: "expense-row").firstMatch
+    driver.expect(first)
+    XCTAssertTrue(first.label.contains("Guesthouse, two nights"), first.label)
 
     driver.type("zzz\n", into: driver.app.searchFields.firstMatch)
     driver.expect(driver.app.staticTexts["No matches"])

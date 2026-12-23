@@ -23,7 +23,7 @@ struct SignInView: View {
             .textContentType(.password)
             .focused($focus, equals: .password)
             .submitLabel(.go)
-            .onSubmit { store.send(.submitButtonTapped) }
+            .onSubmit { submit() }
         }
 
         Toggle("Sync from a server", isOn: $store.isServerShown)
@@ -45,8 +45,7 @@ struct SignInView: View {
         FieldMessage(message: store.failure)
 
         Button {
-          focus = nil
-          store.send(.submitButtonTapped)
+          submit()
         } label: {
           if store.isWorking {
             ProgressView().tint(Theme.onAccent)
@@ -66,5 +65,11 @@ struct SignInView: View {
     .screenBackground()
     .navigationTitle("Sign in")
     .alert($store.scope(state: \.alert, action: \.alert))
+  }
+
+  private func submit() {
+    focus = nil
+    store.send(.submitButtonTapped)
+    if let invalid = store.messages.firstInvalid { focus = invalid.field }
   }
 }

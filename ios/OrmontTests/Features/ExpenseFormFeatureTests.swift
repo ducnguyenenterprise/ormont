@@ -105,6 +105,48 @@ struct ExpenseFormFeatureTests {
     }
   }
 
+  @Test func keepsAPlaceTypedWhileTheLocationWasBeingFound() async {
+    let (found, find) = AsyncStream.makeStream(of: String.self)
+    let store = makeStore {
+      $0.location.currentPlace = { await found.first { _ in true } ?? "" }
+    }
+
+    await store.send(.useCurrentLocationButtonTapped) { $0.isLocating = true }
+    await store.send(.binding(.set(\.draft.location, "Corner cafe"))) { $0.draft.location = "Corner cafe" }
+    find.yield("Central Station")
+    await store.receive(\.locationResponse.success) { $0.isLocating = false }
+  }
+
+  @Test func readsOutTheFirstRefusedFieldAndAFailedSave() async {
+    struct Full: LocalizedError { var errorDescription: String? { "The disk is full." } }
+    let heard = LockIsolated<[String]>([])
+    let store = makeStore {
+      $0.announce = { message in heard.withValue { $0.append(message) } }
+      $0.database.saveExpense = { _, _ in throw Full() }
+    }
+
+    await store.send(.saveButtonTapped) {
+      $0.messages = [.title: "Give the expense a title.", .amount: "Enter an amount."]
+    }
+    await store.finish()
+    await store.send(.binding(.set(\.draft.title, "Lunch"))) {
+      $0.draft.title = "Lunch"
+      $0.messages[.title] = nil
+    }
+    await store.send(.binding(.set(\.draft.amountText, "3"))) {
+      $0.draft.amountText = "3"
+      $0.messages = [:]
+    }
+    await store.send(.saveButtonTapped) { $0.isSaving = true }
+    await store.receive(\.saveFailed) {
+      $0.isSaving = false
+      $0.failure = "The expense could not be saved. The disk is full."
+    }
+    await store.finish()
+
+    #expect(heard.value == ["Give the expense a title.", "The expense could not be saved. The disk is full."])
+  }
+
   @Test func explainsARefusedLocation() async {
     let store = makeStore { $0.location.currentPlace = { throw LocationError.denied } }
 

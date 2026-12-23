@@ -25,7 +25,14 @@ final class ScreenshotTests: XCTestCase {
     Thread.sleep(forTimeInterval: 1.2)
     let folder = URL(filePath: try XCTUnwrap(environment["SHOTS_DIR"]))
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    try XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appending(path: "\(name).png"))
+    // Held sideways, the screenshot is a portrait picture with a tag saying how to turn it. Drawing it
+    // once gives upright pixels and no tag, which every viewer shows the same way.
+    let image = XCUIScreen.main.screenshot().image
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = image.scale
+    format.preferredRange = .standard
+    let upright = UIGraphicsImageRenderer(size: image.size, format: format).pngData { _ in image.draw(at: .zero) }
+    try upright.write(to: folder.appending(path: "\(name).png"))
   }
 
   @MainActor
@@ -83,7 +90,8 @@ final class ScreenshotTests: XCTestCase {
     try capture("11-list")
 
     driver.scroll(to: driver.row("Lunch with Mai"))
-    driver.tap(driver.row("Lunch with Mai"))
+    // Near its top edge: on a short screen the search field lies over the rest of the row.
+    driver.row("Lunch with Mai").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
     driver.expect(driver.button("Delete expense"))
     try capture("12-detail")
     driver.tap(driver.button("Edit"))

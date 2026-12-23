@@ -4,6 +4,7 @@ import SwiftUI
 struct SyncSection: View {
   @Bindable var store: StoreOf<SyncFeature>
   @Environment(\.locale) private var locale
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
     Section {
@@ -18,12 +19,15 @@ struct SyncSection: View {
         .tint(Theme.accent)
 
         FieldRow(message: store.serverMessage) {
-          LabeledContent("Server") {
+          serverRow {
+            // Not a `LabeledContent`, which would read the caption out in front of the field's own name.
+            Text("Server")
+              .accessibilityHidden(true)
             TextField("http://127.0.0.1:8080", text: $store.serverText)
               .keyboardType(.URL)
               .textInputAutocapitalization(.never)
               .autocorrectionDisabled()
-              .multilineTextAlignment(.trailing)
+              .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
               .disabled(store.settings.isEnabled)
               .accessibilityLabel("Server address")
           }
@@ -47,6 +51,13 @@ struct SyncSection: View {
         Text("Expenses are encrypted on this device before they leave it. The server cannot read them.")
       }
     }
+  }
+
+  /// At the largest text sizes the address needs the whole width, under its caption.
+  private var serverRow: AnyLayout {
+    typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Spacing.s))
+      : AnyLayout(HStackLayout(spacing: Theme.Spacing.l))
   }
 
   @ViewBuilder private var status: some View {

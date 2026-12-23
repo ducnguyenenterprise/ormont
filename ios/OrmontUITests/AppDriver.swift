@@ -86,6 +86,7 @@ struct AppDriver {
 
   func choose(category name: String) {
     let picker = row("Category")
+    scroll(to: picker)
     tap(picker)
     let option = button(name)
     // On iPad the first tap can be spent moving the form sheet back down as the keyboard leaves.
@@ -107,15 +108,24 @@ struct AppDriver {
   }
 
   /// Lists only build the rows near the screen. A tall row can start on screen and still have its
-  /// middle, where the tap lands, below the edge.
+  /// middle, where the tap lands, below the edge or, on a short screen, under the keyboard.
   func scroll(to element: XCUIElement) {
     var drags = 0
-    while !(element.waitForExistence(timeout: 1) && element.isHittable && element.frame.midY < app.frame.maxY * 0.85)
+    while !(element.waitForExistence(timeout: 1) && element.isHittable && element.frame.midY < visibleBottom)
       && drags < 10
     {
       scrollDown()
       drags += 1
     }
+  }
+
+  /// Where the keyboard, or the search field that iPhone keeps at the bottom, starts to cover the screen.
+  private var visibleBottom: CGFloat {
+    let keyboard = app.keyboards.firstMatch
+    if keyboard.exists { return keyboard.frame.minY }
+    let search = app.searchFields.firstMatch
+    let bottom = app.frame.maxY * 0.85
+    return search.exists && search.frame.minY > app.frame.midY ? min(search.frame.minY, bottom) : bottom
   }
 
   /// A short, slow drag cannot carry a row past, and stays above the keyboard in landscape.

@@ -103,18 +103,7 @@ struct SyncFeature {
         state.settings.server = server
         state.settings.isEnabled = true
         state.status = .syncing
-        return .run { [account = state.account.id] send in
-          await send(
-            .syncFinished(
-              Result {
-                try await sync.turnOn(account, server)
-                try await sync.sync(account)
-                return try await database.syncSettings(account)
-              }
-            )
-          )
-        }
-        .cancellable(id: Cancel.sync, cancelInFlight: true)
+        return runSync(state.account.id) { try await sync.turnOn($0, server) }
 
       case .enabledToggled(false):
         state.settings.isEnabled = false
@@ -128,17 +117,7 @@ struct SyncFeature {
       case .syncRequested:
         guard state.settings.isEnabled, state.status != .syncing else { return .none }
         state.status = .syncing
-        return .run { [account = state.account.id] send in
-          await send(
-            .syncFinished(
-              Result {
-                try await sync.sync(account)
-                return try await database.syncSettings(account)
-              }
-            )
-          )
-        }
-        .cancellable(id: Cancel.sync)
+        return runSync(state.account.id)
 
       case .syncFinished(.success(let settings)):
         state.settings = settings
@@ -172,6 +151,24 @@ struct SyncFeature {
         return .none
       }
     }
+  }
+
+  private func runSync(
+    _ account: Account.ID,
+    after prepare: @escaping @Sendable (Account.ID) async throws -> Void = { _ in }
+  ) -> Effect<Action> {
+    .run { send in
+      await send(
+        .syncFinished(
+          Result {
+            try await prepare(account)
+            try await sync.sync(account)
+            return try await database.syncSettings(account)
+          }
+        )
+      )
+    }
+    .cancellable(id: Cancel.sync, cancelInFlight: true)
   }
 
   private func turnOff(_ account: Account.ID) -> Effect<Action> {

@@ -53,6 +53,66 @@ struct MainFeatureTests {
     await store.receive(\.delegate.signedOut, prefill)
   }
 
+  @Test func saysWhenSigningOutFailed() async {
+    struct Locked: LocalizedError { var errorDescription: String? { "The device is locked." } }
+    let store = TestStore(initialState: state()) {
+      MainFeature()
+    } withDependencies: {
+      $0.accounts.signOut = { _ in throw Locked() }
+    }
+
+    await store.send(.settingsButtonTapped) { $0.isSettingsPresented = true }
+    await store.send(.settings(.delegate(.signOut)))
+    await store.receive(\.signOutFailed) {
+      $0.signOutFailure = "The device is locked."
+      $0.isSettingsPresented = false
+    }
+  }
+
+  @Test func catchesUpWithTheDayAndTheServerOnReturning() async {
+    var initial = state()
+    initial.settings.sync.settings = SyncSettings(server: URL(string: "http://127.0.0.1:8080"), isEnabled: true)
+    let store = TestStore(initialState: initial) {
+      MainFeature()
+    } withDependencies: {
+      Fixture.apply(to: &$0)
+      $0.date.now = Fixture.now.addingTimeInterval(86_400)
+      $0.database.syncSettings = { _ in SyncSettings() }
+      $0.sync.sync = { _ in }
+    }
+
+    await store.send(.becameActive)
+    await store.receive(\.expenses.dayChanged) { $0.expenses.today = Fixture.day(12, 24) }
+    await store.receive(\.settings.sync.syncRequested) { $0.settings.sync.status = .syncing }
+    await store.receive(\.settings.sync.syncFinished.success) {
+      $0.settings.sync.status = .idle
+      $0.settings.sync.settings = SyncSettings()
+    }
+  }
+
+  @Test func movesToTheNextDayAtMidnight() async {
+    let store = TestStore(initialState: state()) {
+      MainFeature()
+    } withDependencies: {
+      Fixture.apply(to: &$0)
+      $0.date.now = Fixture.now.addingTimeInterval(86_400)
+      $0.dayChanges = {
+        AsyncStream {
+          $0.yield()
+          $0.finish()
+        }
+      }
+      $0.database.library = { _ in Fixture.stream() }
+      $0.database.syncSettings = { _ in SyncSettings() }
+      $0.database.pendingChangeCount = { _ in Fixture.stream() }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.task)
+    await store.receive(\.expenses.dayChanged) { $0.expenses.today = Fixture.day(12, 24) }
+    await store.finish()
+  }
+
   @Test func pullToRefreshAsksForASync() async {
     let store = TestStore(initialState: state()) { MainFeature() }
 
@@ -131,8 +191,9 @@ struct LaunchOptionsTests {
 
     LaunchOptions(arguments: []).apply(to: &dependencies)
 
-    #expect(Day(Fixture.now, calendar: dependencies.calendar) == Fixture.today)
-    #expect(dependencies.calendar.timeZone == device.timeZone)
+    #expect(Day(Fixture.now, calendar: dependencies.calendar).year == 2026)
+    // Follows the device when it travels, not the zone it was in at launch.
+    #expect(dependencies.calendar.timeZone == .autoupdatingCurrent)
   }
 
   @Test func ignoresAServerFlagWithoutAValue() {

@@ -10,6 +10,7 @@ struct MainFeature {
     var expenses: ExpensesFeature.State
     var settings: SettingsFeature.State
     var isSettingsPresented = false
+    var signOutFailure: String?
 
     init(account: Account) {
       self.account = account
@@ -42,6 +43,7 @@ struct MainFeature {
   }
 
   @Dependency(\.accounts) private var accounts
+  @Dependency(\.dayChanges) private var dayChanges
 
   var body: some ReducerOf<Self> {
     BindingReducer()
@@ -52,7 +54,12 @@ struct MainFeature {
       case .task:
         return .merge(
           .send(.expenses(.task)),
-          .send(.settings(.sync(.task)))
+          .send(.settings(.sync(.task))),
+          .run { send in
+            for await _ in dayChanges() {
+              await send(.expenses(.dayChanged))
+            }
+          }
         )
 
       case .becameActive:
@@ -78,7 +85,7 @@ struct MainFeature {
         return .send(.delegate(.signedOut(prefill: prefill)))
 
       case .signOutFailed(let error):
-        state.expenses.failure = "Sign out failed. \(error.localizedDescription)"
+        state.signOutFailure = error.localizedDescription
         state.isSettingsPresented = false
         return .none
 
@@ -95,5 +102,27 @@ struct MainFeature {
     } catch: { error, send in
       await send(.signOutFailed(error))
     }
+  }
+}
+
+private enum DayChangesKey: DependencyKey {
+  /// Yields at every midnight that passes while the app is open.
+  static let liveValue: @Sendable () -> AsyncStream<Void> = {
+    AsyncStream { continuation in
+      let task = Task {
+        for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in }) {
+          continuation.yield()
+        }
+      }
+      continuation.onTermination = { _ in task.cancel() }
+    }
+  }
+  static let testValue: @Sendable () -> AsyncStream<Void> = { .finished }
+}
+
+extension DependencyValues {
+  var dayChanges: @Sendable () -> AsyncStream<Void> {
+    get { self[DayChangesKey.self] }
+    set { self[DayChangesKey.self] = newValue }
   }
 }
