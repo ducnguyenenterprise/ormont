@@ -9,7 +9,9 @@ stores only encrypted records.
 
 [Website](https://ducnguyenenterprise.github.io/ormont/) ·
 [Try it in the browser](https://appetize.io/app/b_3kejjykhsueemrils3aaoobcsq?device=iphone17pro&osVersion=27.2&scale=auto)
-(three minutes a visit; choose **Explore with sample data**)
+(three minutes a visit; choose **Explore with sample data**) ·
+Films: [25 seconds](https://ducnguyenenterprise.github.io/ormont/media/promo.mp4),
+[every screen in 80 seconds](https://ducnguyenenterprise.github.io/ormont/media/tour.mp4)
 
 | Expenses | Edit an expense | Dark |
 |---|---|---|
@@ -67,7 +69,7 @@ bundle exec fastlane build_simulator   # simulator app and server binary, zipped
 `test` and `ui_test` take `device:"<simulator name>"`. After a change to the Rust core, rebuild the
 XCFramework and Swift bindings with `scripts/build-core.sh`, which needs
 `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`. CI runs `bundle exec fastlane core`, which
-rebuilds them and fails if the committed bindings are out of date.
+rebuilds them and fails if the committed library or bindings are out of date.
 
 `ios/capture-screens.sh` photographs the screens and states of the app; its header explains how to run it.
 

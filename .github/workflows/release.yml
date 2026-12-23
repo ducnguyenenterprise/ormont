@@ -26,6 +26,7 @@ jobs:
           bundler-cache: true
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
       - run: bundle exec fastlane core
+      - run: bundle exec fastlane test
       - run: bundle exec fastlane build_simulator
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

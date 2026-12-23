@@ -4,6 +4,7 @@ xcuserdata/
 .build/
 DerivedData/
 rust/target/
+*.sqlite*
 *.db
 *.db-shm
 *.db-wal

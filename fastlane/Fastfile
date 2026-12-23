@@ -72,10 +72,10 @@ def wait_for_server(address)
   UI.user_error!("ormont-server did not start on #{address}")
 end
 
-desc "Rebuild the Rust core for iOS and fail if the committed Swift bindings are out of date"
+desc "Rebuild the Rust core for iOS and fail if the committed library or Swift bindings are out of date"
 lane :core do
   sh("#{ROOT}/scripts/build-core.sh")
-  sh("git", "-C", ROOT, "diff", "--exit-code", "--", "ios/OrmontCore/Sources")
+  sh("git", "-C", ROOT, "diff", "--exit-code", "--", "ios/OrmontCore/Sources", "ios/OrmontCore/core-sources.sha256")
 end
 
 desc "Check formatting and lints (part:rust or part:ios for one side)"
