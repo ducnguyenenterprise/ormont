@@ -87,7 +87,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}footer i
     <nav>
       <img src="lockup-dark.svg" alt="Ormont" width="174" height="34">
       <a href="#guide">How to use it</a>
-      
+      <a href="#tour">Tour</a>
       <a href="#privacy">Privacy</a>
       <a href="#built">How it is built</a>
     </nav>
@@ -109,7 +109,10 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}footer i
   </div>
 </header>
 <main>
-  
+  <section class="band film"><div class="in">
+    <h2>Ormont in 25 seconds</h2>
+    <video controls playsinline preload="metadata" poster="media/promo.jpg" src="media/promo.mp4"></video>
+  </div></section>
 
   <section class="band"><div class="in facts">
     <div><h3>Quick to record</h3><p class="soft">Title, amount, save. Category, place and notes when you want them.</p></div>
@@ -160,7 +163,10 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}footer i
     <img class="pad" loading="lazy" src="img/ipad-dark.webp" width="1500" height="1034" alt="Ormont on iPad in dark mode">
   </div></section>
 
-  
+  <section class="band film" id="tour"><div class="in">
+    <h2>Every screen, explained</h2>
+    <video controls playsinline preload="metadata" poster="media/tour.jpg" src="media/tour.mp4"></video>
+  </div></section>
 
   <section class="band" id="privacy"><div class="in">
     <h2>What the server can and cannot see</h2>
@@ -176,7 +182,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}footer i
     <h2>How it is built</h2>
     <dl>
       <dt>App</dt><dd>SwiftUI and The Composable Architecture, in Swift 6. iOS 18 or later.</dd>
-      <dt>On the device</dt><dd>SQLite through GRDB. Money is stored in whole cents, never as a decimal.</dd>
+      <dt>On the device</dt><dd>SQLite through GRDB. Money is stored as a whole number of minor units, never as a decimal.</dd>
       <dt>Encryption</dt><dd>A small Rust library: Argon2id for the password, XChaCha20-Poly1305 for the records.</dd>
       <dt>Sync server</dt><dd>One Rust program and one SQLite file. Run it yourself.</dd>
       <dt>Tests</dt><dd>Unit, integration and interface tests for the app; unit, HTTP and two-client tests for the server.</dd>
