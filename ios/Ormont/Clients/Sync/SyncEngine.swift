@@ -44,6 +44,8 @@ struct SyncEngine {
   private func startSession(_ session: inout Session, _ api: SyncAPI, account: StoredAccount) async throws {
     session.token = try await signIn(api, account: account, authKey: session.authKey)
     try await database.forgetServer(accountID)
+    // Signing out cancels this task; its session must not come back.
+    try Task.checkCancellation()
     try keychain.save(session)
   }
 
@@ -98,7 +100,12 @@ struct SyncEngine {
       }
       let result = try await api.push(outgoing, token: token)
 
-      let sequences = Dictionary(uniqueKeysWithValues: result.accepted.map { ($0.id, $0.seq) })
+      // What a server sends is not to be trusted: an answer to nothing would be asked for again without end.
+      guard !result.accepted.isEmpty || !result.conflicts.isEmpty else {
+        throw SyncError.rejected("The server did not answer for the changes it was sent.")
+      }
+
+      let sequences = Dictionary(result.accepted.map { ($0.id, $0.seq) }, uniquingKeysWith: max)
       let accepted = pending.compactMap { change in
         sequences[change.record.id].map { VersionedRecord(record: change.record, seq: $0) }
       }

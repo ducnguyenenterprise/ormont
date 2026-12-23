@@ -116,33 +116,43 @@ extension AccountClient: DependencyKey {
     }
 
     var local = try await database.accountByEmail(email)
+    var replaced: Account?
     if let other = local, other.credentials.salt != remote.credentials.salt {
       guard replacingLocal else { throw AccountError.localAccountDiffers }
-      try await database.deleteAccount(other.account.id)
+      replaced = other.account
       local = nil
     }
-
     let account = local?.account ?? Account(id: uuid(), email: email, currency: .usd)
-    if local == nil {
-      try await database.createAccount(account, remote.credentials, true)
-    } else {
-      // The same rule as when the sync engine signs in: a new session says nothing about what the server holds.
-      try await database.forgetServer(account.id)
-    }
-    var settings = try await database.syncSettings(account.id)
-    settings.server = server
-    settings.isEnabled = true
-    try await database.saveSyncSettings(settings, account.id)
-    try keychain.save(
-      Session(accountID: account.id, dataKey: remote.dataKey, authKey: remote.authKey, token: remote.token)
-    )
 
     do {
+      if let replaced {
+        // Steps aside, and is deleted only once the account that replaces it has arrived.
+        try await database.renameAccount(replaced.id, replaced.id.uuidString)
+      }
+      if local == nil {
+        try await database.createAccount(account, remote.credentials, true)
+      } else {
+        // The same rule as when the sync engine signs in: a new session says nothing about what the server holds.
+        try await database.forgetServer(account.id)
+      }
+      var settings = try await database.syncSettings(account.id)
+      settings.server = server
+      settings.isEnabled = true
+      try await database.saveSyncSettings(settings, account.id)
+      try keychain.save(
+        Session(accountID: account.id, dataKey: remote.dataKey, authKey: remote.authKey, token: remote.token)
+      )
       // The first pull is part of signing in: it brings the currency along with the expenses.
       try await sync.sync(account.id)
+      if let replaced { try await database.deleteAccount(replaced.id) }
     } catch {
-      if local == nil { try await database.deleteAccount(account.id) }
-      try keychain.delete()
+      let (isNew, replaced) = (local == nil, replaced)
+      // A task of its own: leaving the screen cancels this one, and the database refuses a cancelled task.
+      try await Task {
+        try keychain.delete()
+        if isNew { try await database.deleteAccount(account.id) }
+        if let replaced { try await database.renameAccount(replaced.id, replaced.email) }
+      }.value
       throw error
     }
     return try await database.account(account.id)?.account ?? account

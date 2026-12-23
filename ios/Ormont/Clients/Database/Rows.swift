@@ -14,9 +14,18 @@ protocol SyncedRow: Codable, FetchableRecord, PersistableRecord, Sendable {
 extension SyncedRow {
   var versioned: VersionedRecord { VersionedRecord(record: record, seq: seq) }
 
+  /// A change is always later than the version it was made on, even if that came from a device whose clock
+  /// runs ahead.
   mutating func touch(at now: Int64) {
-    updatedAt = now
+    updatedAt = max(now, updatedAt + 1)
     isDirty = true
+  }
+
+  /// Takes the place of an earlier version of the same row.
+  mutating func succeed(_ previous: Self, at now: Int64) {
+    seq = previous.seq
+    updatedAt = previous.updatedAt
+    touch(at: now)
   }
 }
 

@@ -68,25 +68,35 @@ extension DatabaseClient: DependencyKey {
       accountByEmail: { email in
         try await read { try AccountRow.filter(Column("email") == email).fetchOne($0)?.stored }
       },
+      renameAccount: { id, email in
+        try await write { db, _ in
+          _ = try AccountRow.filter(Column("id") == id).updateAll(db, Column("email").set(to: email))
+        }
+      },
       deleteAccount: { id in
         try await write { db, _ in _ = try AccountRow.deleteOne(db, key: id) }
       },
       library: { account in
         observe { db in
           let live = Column("accountID") == account && Column("isDeleted") == false
-          return Library(
-            expenses: try ExpenseRow.filter(live).fetchAll(db).map(\.expense),
-            customCategories: try CategoryRow.filter(live).order(
-              Column("name").collating(.localizedCaseInsensitiveCompare)
-            )
+          let categories = try CategoryRow.filter(live)
+            .order(Column("name").collating(.localizedCaseInsensitiveCompare))
             .fetchAll(db).map(\.category)
-          )
+          var library = Library(customCategories: categories)
+          // Another device may have deleted the category, or its record may still be on the way.
+          let known = Set(library.categories.map(\.id))
+          library.expenses = try ExpenseRow.filter(live).fetchAll(db).map { row in
+            var expense = row.expense
+            if !known.contains(expense.categoryID) { expense.categoryID = ExpenseCategory.other.id }
+            return expense
+          }
+          return library
         }
       },
       saveExpense: { expense, account in
         try await write { db, now in
           var row = ExpenseRow(expense, accountID: account, updatedAt: now)
-          row.seq = try ExpenseRow.find(db, expense.id, account)?.seq ?? 0
+          if let previous = try ExpenseRow.find(db, expense.id, account) { row.succeed(previous, at: now) }
           try row.save(db)
         }
       },
@@ -103,7 +113,7 @@ extension DatabaseClient: DependencyKey {
       saveCategory: { category, account in
         try await write { db, now in
           var row = CategoryRow(category, accountID: account, updatedAt: now)
-          row.seq = try CategoryRow.find(db, category.id, account)?.seq ?? 0
+          if let previous = try CategoryRow.find(db, category.id, account) { row.succeed(previous, at: now) }
           try row.save(db)
         }
       },
@@ -179,15 +189,16 @@ extension DatabaseClient: DependencyKey {
     )
   }
 
-  /// Takes the server's version unless this device holds a later change that is still waiting to go out.
+  /// Takes the server's version unless this device holds a later one, which then goes out again.
   /// A version no newer than the one the row already answers to is an echo, and would undo what came after.
   private static func apply(_ incoming: VersionedRecord, to db: Database, account: Account.ID) throws {
     var isKept = false
     try withRow(db, matching: incoming.record, account: account) { row in
       if incoming.seq <= row.seq {
         isKept = true
-      } else if row.isDirty, !SyncRecord.prefersRemote(incoming.record, over: row.record) {
+      } else if !SyncRecord.prefersRemote(incoming.record, over: row.record) {
         row.seq = incoming.seq
+        row.isDirty = true
         isKept = true
       }
     }

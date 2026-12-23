@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import Foundation
 import GRDB
 import Testing
@@ -72,6 +73,59 @@ struct SyncTests {
 
     #expect(try await phone.library(of: account.id).expenses.map(\.title) == ["Edited second"])
     #expect(try await tablet.library(of: copy.id).expenses.map(\.title) == ["Edited second"])
+  }
+
+  /// The other device writes after this one has pulled and before it pushes.
+  @Test func settlesAConflictFoundWhilePushing() async throws {
+    var database = DatabaseClient.grdb { try DatabaseQueue() }
+    let pendingChanges = database.pendingChanges
+    let interruption = LockIsolated<(@Sendable () async throws -> Void)?>(nil)
+    database.pendingChanges = { account, limit in
+      let changes = try await pendingChanges(account, limit)
+      let interrupt = interruption.withValue { value in
+        defer { value = nil }
+        return value
+      }
+      try await interrupt?()
+      return changes
+    }
+    let (phone, account, tablet, copy) = try await pair(Device(database: database))
+    let lunch = try #require(try await phone.library(of: account.id).expenses.first)
+    var (mine, theirs) = (lunch, lunch)
+    mine.title = "From the phone"
+    theirs.title = "From the tablet"
+    try await phone.save(mine, to: account)
+    try await Task.sleep(for: .milliseconds(20))
+    try await tablet.save(theirs, to: copy)
+    interruption.setValue { try await tablet.sync(copy) }
+
+    try await phone.sync(account)
+
+    #expect(interruption.value == nil)
+    #expect(try await phone.library(of: account.id).expenses.map(\.title) == ["From the tablet"])
+  }
+
+  @Test func keepsTheLocalAccountWhenTheOneReplacingItCannotBeFetched() async throws {
+    _ = try await pair()
+    var database = DatabaseClient.grdb { try DatabaseQueue() }
+    let isBroken = LockIsolated(false)
+    let merge = database.merge
+    database.merge = { records, account in
+      if isBroken.value { throw SyncError.unreachable }
+      try await merge(records, account)
+    }
+    let stranger = Device(database: database)
+    let other = try await stranger.signUp(email)
+    try await stranger.save(Device.expense("Only here"), to: other)
+
+    isBroken.setValue(true)
+    await #expect(throws: SyncError.unreachable) {
+      try await stranger.signIn(email, server: server, replacingLocal: true)
+    }
+
+    let kept = try await stranger.signIn(email)
+    #expect(kept.id == other.id)
+    #expect(try await stranger.library(of: other.id).expenses.map(\.title) == ["Only here"])
   }
 
   @Test func pagesThroughMoreRecordsThanOneRequestHolds() async throws {

@@ -93,7 +93,7 @@ struct DatabaseTests {
     #expect(left.isEmpty)
   }
 
-  @Test(arguments: [(Int64(1), "Mine", true), (Int64.max, "Theirs", false)])
+  @Test(arguments: [(Int64(1), "Mine", true), (Int64(4_000_000_000_000), "Theirs", false)])
   func mergesByTheLaterChange(remoteUpdatedAt: Int64, title: String, stillPending: Bool) async throws {
     let device = try await seeded()
     var expense = Device.expense("Mine")
@@ -141,12 +141,48 @@ struct DatabaseTests {
     )
   }
 
+  /// A slow clock must not make an edit look older than the version it was made on.
+  @Test func anEditIsLaterThanTheVersionItWasMadeOn() async throws {
+    let device = try await seeded()
+    var expense = Device.expense("Mine")
+    let ahead = Int64(Date.now.timeIntervalSince1970 * 1000) + 3_600_000
+    let theirs = remote(expense, "Theirs", updatedAt: ahead, seq: 3)
+    try await device.run { try await device.database.merge([theirs], account.id) }
+
+    expense.title = "Edited here"
+    try await device.save(expense, to: account)
+
+    let pending = try await device.run { try await device.database.pendingChanges(account.id, 100) }
+    #expect(try #require(pending.first { $0.record.id == expense.id }).record.updatedAt == ahead + 1)
+  }
+
+  @Test func anOlderVersionFromTheServerNeverReplacesALaterOne() async throws {
+    let device = try await seeded()
+    let expense = Device.expense("Mine")
+    try await device.run {
+      try await device.database.merge([remote(expense, "Later", updatedAt: 2_000, seq: 3)], account.id)
+      try await device.database.merge([remote(expense, "Earlier", updatedAt: 1_000, seq: 4)], account.id)
+    }
+
+    #expect(try await device.library(of: account.id).expenses.map(\.title) == ["Later"])
+    let pending = try await device.run { try await device.database.pendingChanges(account.id, 100) }
+    #expect(pending.first { $0.record.id == expense.id }?.seq == 4)
+  }
+
+  @Test func showsAnExpenseOfAnUnknownCategoryAsOther() async throws {
+    let device = try await seeded()
+    let missing = ExpenseCategory(id: UUID(), name: "Elsewhere", symbol: "tag.fill", color: .brass)
+    try await device.save(Device.expense("Beans", category: missing), to: account)
+
+    #expect(try await device.library(of: account.id).expenses.map(\.categoryID) == [ExpenseCategory.other.id])
+  }
+
   /// The other device's clock runs ahead, so its version would still look later than the edit made here.
   @Test func keepsAnEditMadeAfterSeeingAVersionThatArrivesAgain() async throws {
     let device = try await seeded()
     var expense = Device.expense("Mine")
     try await device.save(expense, to: account)
-    let theirs = remote(expense, "Theirs", updatedAt: .max, seq: 7)
+    let theirs = remote(expense, "Theirs", updatedAt: 4_000_000_000_000, seq: 7)
     try await device.run { try await device.database.merge([theirs], account.id) }
 
     expense.title = "Edited after seeing it"

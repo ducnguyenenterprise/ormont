@@ -2,6 +2,9 @@ import Foundation
 
 /// One thing as it travels between devices. It is encrypted whole, so the server learns neither what it is nor when it changed.
 struct SyncRecord: Equatable, Identifiable, Sendable {
+  /// Encryption hides what a record says but not how long it is.
+  static let paddedTo = 256
+
   enum Value: Equatable, Sendable {
     case expense(Expense)
     case category(ExpenseCategory)
@@ -51,8 +54,13 @@ extension SyncRecord: Codable {
     return try decoder.decode(SyncRecord.self, from: plaintext)
   }
 
+  /// Filled up with spaces, which JSON ignores, so that the length says little about the content. "true" is
+  /// a letter shorter than "false": one more space keeps a deletion exactly as long as what it deletes.
   func plaintext() throws -> Data {
-    try JSONEncoder().encode(self)
+    var json = try JSONEncoder().encode(self)
+    if isDeleted { json.append(UInt8(ascii: " ")) }
+    let missing = (Self.paddedTo - json.count % Self.paddedTo) % Self.paddedTo
+    return json + Data(repeating: UInt8(ascii: " "), count: missing)
   }
 
   init(from decoder: any Decoder) throws {

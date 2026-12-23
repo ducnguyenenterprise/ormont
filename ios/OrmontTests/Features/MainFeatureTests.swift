@@ -34,6 +34,7 @@ struct MainFeatureTests {
 
     await store.send(.settingsButtonTapped) { $0.isSettingsPresented = true }
     await store.send(.settings(.delegate(.signOut)))
+    await store.receive(\.settings.sync.stopped)
     await store.receive(\.signOutFinished)
     await store.receive(\.delegate.signedOut)
     #expect(signedOut.value)
@@ -49,6 +50,7 @@ struct MainFeatureTests {
 
     await store.send(.settings(.sync(.delegate(.signInAgain(server: server)))))
     let prefill = MainFeature.SignInPrefill(email: Fixture.account.email, server: server)
+    await store.receive(\.settings.sync.stopped)
     await store.receive(\.signOutFinished, prefill)
     await store.receive(\.delegate.signedOut, prefill)
   }
@@ -63,6 +65,7 @@ struct MainFeatureTests {
 
     await store.send(.settingsButtonTapped) { $0.isSettingsPresented = true }
     await store.send(.settings(.delegate(.signOut)))
+    await store.receive(\.settings.sync.stopped)
     await store.receive(\.signOutFailed) {
       $0.signOutFailure = "The device is locked."
       $0.isSettingsPresented = false
@@ -111,6 +114,17 @@ struct MainFeatureTests {
     await store.send(.task)
     await store.receive(\.expenses.dayChanged) { $0.expenses.today = Fixture.day(12, 24) }
     await store.finish()
+  }
+
+  @Test func opensSettingsAtTheTopEveryTime() async {
+    var initial = state()
+    initial.settings.categories = CategoriesFeature.State(accountID: Fixture.account.id)
+    let store = TestStore(initialState: initial) { MainFeature() }
+
+    await store.send(.settingsButtonTapped) {
+      $0.isSettingsPresented = true
+      $0.settings.categories = nil
+    }
   }
 
   @Test func pullToRefreshAsksForASync() async {

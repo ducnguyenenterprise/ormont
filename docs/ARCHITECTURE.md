@@ -83,7 +83,8 @@ The HTTP API is described in [api.md](api.md).
 - **A public server needs TLS and sign-in rate limiting** in front of it. It provides neither. The app allows
   plain HTTP for local networking only.
 - **The server sees** email addresses, record ids, record counts, sizes and times. It does not see what a
-  record is, its date or amount, or whether it was deleted.
+  record is, its date or amount, or whether it was deleted. Records are padded to steps of 256 bytes, so a
+  size only tells a long note from a short one.
 - **The server could hand out an older version of a record.** A sealed record proves its id and its key, not
   that it is the latest; detecting a rollback needs state shared between devices.
 - **A server restored from an older backup goes unnoticed while the session is still valid.** Signing in again
@@ -93,8 +94,9 @@ The HTTP API is described in [api.md](api.md).
 - **A weak password can be guessed offline** by whoever holds the server's database, at one Argon2id run per
   guess: it contains the salt and the sealed data key.
 - **The database on the device is not encrypted by the app.** It relies on iOS file protection. Signing out
-  removes the keys from the Keychain and leaves the data on the device.
-- **Last writer wins** trusts device clocks and replaces whole records: of two edits to one expense, one is
+  removes the keys from the Keychain and leaves the data on the device. It is part of the device's backups, on
+  purpose: without a server they are the only way to a new phone.
+- **Last writer wins** compares device clocks and replaces whole records: of two edits to one expense, one is
   lost.
 - **Category names** are unique on a device; two devices working apart can create the same name twice.
 - **An unreadable record stops sync** with an error instead of being skipped.

@@ -11,6 +11,7 @@ struct DatabaseClient: Sendable {
     @Sendable (_ account: Account, _ credentials: AccountCredentials, _ isFromServer: Bool) async throws -> Void
   var account: @Sendable (_ id: Account.ID) async throws -> StoredAccount?
   var accountByEmail: @Sendable (_ email: String) async throws -> StoredAccount?
+  var renameAccount: @Sendable (_ id: Account.ID, _ email: String) async throws -> Void
   var deleteAccount: @Sendable (_ id: Account.ID) async throws -> Void
 
   var library: @Sendable (_ account: Account.ID) -> AsyncThrowingStream<Library, any Error> = { _ in .finished() }

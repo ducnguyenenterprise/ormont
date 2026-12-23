@@ -61,6 +61,46 @@ struct SyncFeatureTests {
     await store.receive(\.syncFinished.success) { $0.status = .idle }
   }
 
+  @Test func syncsAgainForAnEditMadeWhileItWasSyncing() async {
+    let settings = enabled
+    let runs = LockIsolated(0)
+    let (finished, finish) = AsyncStream.makeStream(of: Void.self)
+    let store = TestStore(initialState: state(settings)) {
+      SyncFeature()
+    } withDependencies: {
+      $0.continuousClock = ImmediateClock()
+      $0.database.syncSettings = { _ in settings }
+      $0.sync.sync = { _ in
+        runs.withValue { $0 += 1 }
+        if runs.value == 1 { await finished.first { _ in true } }
+      }
+    }
+
+    await store.send(.syncRequested) { $0.status = .syncing }
+    await store.send(.pendingCountChanged(1)) { $0.pendingCount = 1 }
+    await store.receive(\.syncRequested) { $0.isSyncQueued = true }
+    finish.yield()
+    await store.receive(\.syncFinished.success) {
+      $0.status = .idle
+      $0.isSyncQueued = false
+    }
+    await store.receive(\.syncRequested) { $0.status = .syncing }
+    await store.receive(\.syncFinished.success) { $0.status = .idle }
+    #expect(runs.value == 2)
+  }
+
+  @Test func stopsARunningSyncWhenTheAccountIsLeft() async {
+    let store = TestStore(initialState: state(enabled)) {
+      SyncFeature()
+    } withDependencies: {
+      $0.sync.sync = { _ in try await Task.never() }
+    }
+
+    await store.send(.syncRequested) { $0.status = .syncing }
+    await store.send(.stopped) { $0.status = .idle }
+    await store.finish()
+  }
+
   @Test func turnsOn() async {
     let settings = enabled
     let turnedOn = LockIsolated<URL?>(nil)

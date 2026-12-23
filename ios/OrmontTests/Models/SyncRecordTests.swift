@@ -26,6 +26,20 @@ struct SyncRecordTests {
     #expect(try SyncRecord.decode(id: UUID(1), from: record.plaintext()) == record)
   }
 
+  @Test func hidesADeletionAndTheLengthOfTheText() throws {
+    func length(_ title: String, isDeleted: Bool = false) throws -> Int {
+      let value = SyncRecord.Value.expense(Fixture.expense(1, title))
+      return try SyncRecord(id: UUID(1), updatedAt: 7, isDeleted: isDeleted, value: value).plaintext().count
+    }
+
+    #expect(try length("Tea") == length("Lunch by the harbour"))
+    // Around the step to the next size one letter could give a deletion away.
+    for count in 1...SyncRecord.paddedTo {
+      let title = String(repeating: "a", count: count)
+      #expect(try length(title, isDeleted: true) == length(title))
+    }
+  }
+
   @Test func writesTheAgreedEnvelope() throws {
     let record = SyncRecord(id: SyncRecord.profileID, updatedAt: 7, isDeleted: false, value: .profile(.eur))
 

@@ -25,6 +25,8 @@ struct SyncFeature {
     var serverMessage: String?
     var status = Status.idle
     var pendingCount = 0
+    /// Asked for while another sync was running.
+    var isSyncQueued = false
 
     init(account: Account) {
       @Dependency(\.defaultServer) var defaultServer
@@ -41,6 +43,8 @@ struct SyncFeature {
     case enabledToggled(Bool)
     case syncRequested
     case syncFinished(Result<SyncSettings, any Error>)
+    /// The account is being left; nothing may write its session back.
+    case stopped
     case failed(any Error)
     case signInAgainButtonTapped
     case delegate(Delegate)
@@ -107,24 +111,30 @@ struct SyncFeature {
 
       case .enabledToggled(false):
         state.settings.isEnabled = false
-        state.status = .idle
-        return .merge(
-          .cancel(id: Cancel.debounce),
-          .cancel(id: Cancel.sync),
-          turnOff(state.account.id)
-        )
+        return .merge(stop(&state), turnOff(state.account.id))
+
+      case .stopped:
+        return stop(&state)
 
       case .syncRequested:
-        guard state.settings.isEnabled, state.status != .syncing else { return .none }
+        guard state.settings.isEnabled else { return .none }
+        guard state.status != .syncing else {
+          state.isSyncQueued = true
+          return .none
+        }
         state.status = .syncing
         return runSync(state.account.id)
 
       case .syncFinished(.success(let settings)):
         state.settings = settings
         state.status = .idle
-        return .none
+        // An edit made while the sync ran may have missed it.
+        let isNeededAgain = state.isSyncQueued && state.pendingCount > 0
+        state.isSyncQueued = false
+        return isNeededAgain ? .send(.syncRequested) : .none
 
       case .syncFinished(.failure(let error)):
+        state.isSyncQueued = false
         switch error as? SyncError {
         case .unreachable:
           state.status = .offline
@@ -169,6 +179,12 @@ struct SyncFeature {
       )
     }
     .cancellable(id: Cancel.sync, cancelInFlight: true)
+  }
+
+  private func stop(_ state: inout State) -> Effect<Action> {
+    state.status = .idle
+    state.isSyncQueued = false
+    return .merge(.cancel(id: Cancel.debounce), .cancel(id: Cancel.sync))
   }
 
   private func turnOff(_ account: Account.ID) -> Effect<Action> {

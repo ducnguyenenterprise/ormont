@@ -72,6 +72,8 @@ struct MainFeature {
         return .send(.settings(.sync(.syncRequested)))
 
       case .settingsButtonTapped:
+        // Dismissed from its categories, the sheet would open on them again.
+        state.settings.categories = nil
         state.isSettingsPresented = true
         return .none
 
@@ -96,12 +98,15 @@ struct MainFeature {
   }
 
   private func signOut(_ account: Account, prefill: SignInPrefill?) -> Effect<Action> {
-    .run { send in
-      try await accounts.signOut(account)
-      await send(.signOutFinished(prefill: prefill))
-    } catch: { error, send in
-      await send(.signOutFailed(error))
-    }
+    .concatenate(
+      .send(.settings(.sync(.stopped))),
+      .run { send in
+        try await accounts.signOut(account)
+        await send(.signOutFinished(prefill: prefill))
+      } catch: { error, send in
+        await send(.signOutFailed(error))
+      }
+    )
   }
 }
 
