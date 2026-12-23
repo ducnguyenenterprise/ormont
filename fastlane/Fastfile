@@ -1,0 +1,131 @@
+# The same commands run on a developer's Mac and in CI. Build output goes to build/, or to ORMONT_BUILD.
+require "net/http"
+require "socket"
+require "tmpdir"
+
+opt_out_usage
+skip_docs
+
+ROOT = File.expand_path("..", __dir__)
+BUILD = File.expand_path(ENV["ORMONT_BUILD"] || "build", ROOT)
+CARGO_TARGET = File.expand_path(ENV["CARGO_TARGET_DIR"] || "rust/target", ROOT)
+MANIFEST = "#{ROOT}/rust/Cargo.toml"
+PROJECT = "#{ROOT}/ios/Ormont.xcodeproj"
+SWIFT_SOURCES = %w[Ormont OrmontTests OrmontIntegrationTests OrmontUITests].map { |name| "#{ROOT}/ios/#{name}" }
+PHONE = "iPhone 17"
+PAD = "iPad Pro 11-inch (M5)"
+
+def parts(options)
+  options[:part] ? [options[:part].to_sym] : [:rust, :ios]
+end
+
+def cargo(*arguments)
+  command, *rest = arguments
+  sh("cargo", command, "--manifest-path", MANIFEST, *rest)
+end
+
+def xcode_tests(device:, output:, **options)
+  run_tests(
+    project: PROJECT,
+    scheme: "Ormont",
+    destination: "platform=iOS Simulator,name=#{device}",
+    derived_data_path: "#{BUILD}/DerivedData",
+    cloned_source_packages_path: ENV["SPM_DIR"],
+    output_directory: "#{BUILD}/test_output/#{output}",
+    result_bundle: true,
+    # Package macros are trusted by hand in Xcode; a command-line build cannot ask.
+    xcargs: "-skipMacroValidation",
+    **options
+  )
+end
+
+# Runs the block with a freshly built server on a free port and an empty database.
+def with_server
+  cargo("build", "--locked", "--release", "--package", "ormont-server")
+  Dir.mktmpdir do |directory|
+    port = TCPServer.open("127.0.0.1", 0) { |socket| socket.addr[1] }
+    address = "127.0.0.1:#{port}"
+    server = spawn(
+      { "ORMONT_ADDR" => address, "ORMONT_DB" => "#{directory}/ormont.db" },
+      "#{CARGO_TARGET}/release/ormont-server",
+      out: "#{directory}/server.log"
+    )
+    begin
+      wait_for_server(address)
+      # xcodebuild hands TEST_RUNNER_ variables to the tests without the prefix.
+      ENV["TEST_RUNNER_ORMONT_SERVER_URL"] = "http://#{address}"
+      yield
+    ensure
+      ENV.delete("TEST_RUNNER_ORMONT_SERVER_URL")
+      Process.kill("TERM", server)
+      Process.wait(server)
+    end
+  end
+end
+
+def wait_for_server(address)
+  50.times do
+    return if Net::HTTP.get(URI("http://#{address}/healthz")) == "ok"
+  rescue Errno::ECONNREFUSED
+    sleep 0.1
+  end
+  UI.user_error!("ormont-server did not start on #{address}")
+end
+
+desc "Rebuild the Rust core for iOS and fail if the committed Swift bindings are out of date"
+lane :core do
+  sh("#{ROOT}/scripts/build-core.sh")
+  sh("git", "-C", ROOT, "diff", "--exit-code", "--", "ios/OrmontCore/Sources")
+end
+
+desc "Check formatting and lints (part:rust or part:ios for one side)"
+lane :lint do |options|
+  if parts(options).include?(:rust)
+    cargo("fmt", "--all", "--check")
+    cargo("clippy", "--locked", "--all-targets", "--all-features", "--", "-D", "warnings")
+  end
+  if parts(options).include?(:ios)
+    sh("xcrun", "swift", "format", "lint", "--strict", "--recursive", *SWIFT_SOURCES)
+  end
+end
+
+desc "Unit and integration tests (part:rust or part:ios for one side, device:\"name\")"
+lane :test do |options|
+  cargo("test", "--locked") if parts(options).include?(:rust)
+  if parts(options).include?(:ios)
+    with_server do
+      xcode_tests(
+        device: options[:device] || PHONE,
+        output: "test",
+        only_testing: ["OrmontTests", "OrmontIntegrationTests"]
+      )
+    end
+  end
+end
+
+desc "UI tests on an iPhone and an iPad, both orientations (device:\"name\" for one)"
+lane :ui_test do |options|
+  devices = options[:device] ? [options[:device]] : [PHONE, PAD]
+  devices.each do |device|
+    xcode_tests(
+      device: device,
+      output: "ui-#{device.gsub(/\W+/, "-")}",
+      only_testing: ["OrmontUITests"],
+      # Screenshots are taken by ios/capture-screens.sh.
+      skip_testing: ["OrmontUITests/ScreenshotTests"]
+    )
+  end
+end
+
+desc "Build the simulator app and the server binary as zip files"
+lane :build_simulator do
+  sh(
+    "xcodebuild", "-project", PROJECT, "-scheme", "Ormont", "-configuration", "Release",
+    "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", "#{BUILD}/DerivedData",
+    "-skipMacroValidation", "-quiet", "build"
+  )
+  app = "#{BUILD}/DerivedData/Build/Products/Release-iphonesimulator/Ormont.app"
+  sh("ditto", "-c", "-k", "--keepParent", app, "#{BUILD}/Ormont-simulator-arm64.zip")
+  cargo("build", "--locked", "--release", "--package", "ormont-server")
+  sh("ditto", "-c", "-k", "#{CARGO_TARGET}/release/ormont-server", "#{BUILD}/ormont-server-macos-arm64.zip")
+end

@@ -10,3 +10,7 @@ rust/target/
 fastlane/report.xml
 fastlane/test_output/
 fastlane/README.md
+build/
+.spm/
+.bundle/
+vendor/bundle/
