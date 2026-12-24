@@ -109,8 +109,7 @@ account deletion, and changing the password or currency.
 
 - **No password reset.** The password is the only way to the key that opens synced records.
 - **No sign-in rate limiting** in the server. It is needed, with TLS, before a public deployment.
-- **Simulators only.** The app has not been tried on a physical device.
-- **Apple silicon only.** The simulator slice of the core is arm64.
+- **Not on the App Store.** Build and run it from Xcode, or try it in the browser.
 
 ## License
 
