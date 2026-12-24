@@ -100,5 +100,4 @@ The HTTP API is described in [api.md](api.md).
   lost.
 - **Category names** are unique on a device; two devices working apart can create the same name twice.
 - **An unreadable record stops sync** with an error instead of being skipped.
-- **Not tried on a physical device.** The simulator slice of the core is arm64 only.
 - **No password reset**, by construction.
